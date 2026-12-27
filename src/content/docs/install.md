@@ -48,12 +48,14 @@ The feature pulls in BoringSSL and needs `cmake`, a C++ compiler, and
 ```bash
 git clone https://github.com/commit3296/adler.git
 cd adler
-cargo install --path adler-cli
+# Use Node.js 24 to build the embedded Web UI.
+(cd adler-server/web && npm ci && npm run build)
+cargo install --locked --path adler-cli
 ```
 
 ## Requirements
 
-- **Rust ≥ 1.85** for compiling from source.
+- **Rust ≥ 1.88** for compiling from source.
 - For `--browser-backend local`: Chrome or Chromium reachable on `PATH`.
 - For `--browser-backend browserbase`: `ADLER_BROWSERBASE_API_KEY` and
   `ADLER_BROWSERBASE_PROJECT_ID` environment variables; see
@@ -85,7 +87,7 @@ opt-in feature flags). Include the multi-line output verbatim in bug
 reports so the maintainer doesn't have to ask which build you have:
 
 ```text
-adler 0.15.0
+adler 0.17.0
 commit:   45d0979c0a7f
 target:   x86_64-unknown-linux-gnu
 features: <default>
@@ -126,7 +128,7 @@ workflow's OIDC token, exchanged for a short-lived certificate bound
 to `release.yml@<release-tag>`. Verification recipe:
 
 ```bash
-TAG=v0.15.0                                  # or whichever release
+TAG=v0.17.0                                  # or whichever release
 ARCHIVE=adler-x86_64-unknown-linux-gnu.tar.gz
 
 # Pull the archive + signature + certificate from the release.

@@ -1,4 +1,5 @@
 // @ts-check
+import { unified } from "@astrojs/markdown-remark";
 import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 import remarkGfm from "remark-gfm";
@@ -16,7 +17,7 @@ export default defineConfig({
     // pages (e.g. the compare table on the landing page). Adding it
     // here propagates GFM to both `.md` and `.mdx`.
     markdown: {
-        remarkPlugins: [remarkGfm],
+        processor: unified({ remarkPlugins: [remarkGfm] }),
     },
     integrations: [
         starlight({
