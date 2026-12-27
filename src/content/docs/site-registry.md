@@ -18,11 +18,28 @@ and `scripts/import_maigret.py`.
 
 A supplementary registry derived from
 [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) ships in
-`adler-core/data/sites_wmn.json` and is **included by default** for
-maximum coverage — it adds 675 entries with two-sided body+status
-detection signatures. The file is licensed CC BY-SA 4.0; if you
+`adler-core/data/sites_wmn.json` and is **included by default**.
+It contains 675 entries in v0.17.0. The file is licensed CC BY-SA 4.0. If you
 redistribute Adler scan output and need an MIT-only data lineage, pass
 `--no-wmn` to drop the tranche.
+
+## How many entries are listed by default?
+
+In v0.17.0, `adler --list-sites` lists **2,213 entries** with default settings.
+The two files overlap, so adding their lengths overstates coverage.
+
+| Stage | Change | Remaining entries |
+| --- | ---: | ---: |
+| Both files before merging | 1,900 + 675 | 2,575 |
+| Skip supplementary entries with a matching name | −213 | 2,362 |
+| Skip remaining enabled entries whose URL an enabled base entry already uses | −51 | 2,311 |
+| Exclude disabled entries from listings | −65 | 2,246 |
+| Apply the default filter for the `nsfw` tag | −33 | 2,213 |
+
+The loader compares names without regard to case and compares URL templates
+exactly. Counts describe entries, which can share a domain. They do not
+measure availability or accuracy. See the [quality report](/quality/) for
+metadata gaps and synthetic results across releases.
 
 ## Detection signals
 
@@ -76,7 +93,8 @@ in the repository.
 
 ## Detection rate
 
-In v0.17.0, 2,510 of 2,575 bundled entries are enabled. These counts describe
+In v0.17.0, 2,246 entries remain enabled after merging the registries.
+The default filter lists 2,213 of them. These counts describe
 the registry configuration. They cannot tell you how many sites will return
 a conclusive result or how often the result will be correct.
 

@@ -145,6 +145,7 @@ mermaid.initialize({
                     items: [
                         { slug: "usage" },
                         { slug: "site-registry" },
+                        { slug: "quality" },
                     ],
                 },
                 {
