@@ -8,7 +8,7 @@ description: Drive adler-core from your own Rust code — minimal worked example
 
 <aside class="tldr">
 
-- **Rust:** add `adler-core = "0.17"`, build a `Client`, call `executor::run` — minimal example below.
+- **Rust:** add `adler-core = "0.18"`, build a `Client`, call `executor::run` — minimal example below.
 - **Other languages:** shell out to `adler --format ndjson <username>` and parse one outcome per line. Python / Go / Node examples in [Driving Adler from other languages](#driving-adler-from-other-languages).
 - **Knobs you'll actually touch:** `Client::builder()` (timeout, retries, browser, escalation), `Registry::filter` (tags / regex), `Site::access` (egress / session policy).
 - **Telemetry:** every `CheckOutcome` carries `transport`, `escalations`, `evidence`, `profile_evidence`, and `confidence` — preserve them through your pipeline so consumers can explain why a result was trusted.
@@ -27,11 +27,11 @@ this page covers the worked example and the notable knobs.
 
 ## Adding the dependency
 
-If v0.17.0 is unavailable on crates.io, use the Git tag in `Cargo.toml`.
+To pin the library to the release tag, use this dependency in `Cargo.toml`.
 
 ```toml
 [dependencies]
-adler-core = { git = "https://github.com/commit3296/adler.git", tag = "v0.17.0" }
+adler-core = { git = "https://github.com/commit3296/adler.git", tag = "v0.18.0" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -39,7 +39,7 @@ For a registry release, use the version requirement below.
 
 ```toml
 [dependencies]
-adler-core = "0.17"
+adler-core = "0.18"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -49,7 +49,7 @@ To opt into the TLS-fingerprint impersonation transport, enable the
 
 ```toml
 [dependencies]
-adler-core = { version = "0.17", features = ["impersonate"] }
+adler-core = { version = "0.18", features = ["impersonate"] }
 ```
 
 ## Minimal worked example
