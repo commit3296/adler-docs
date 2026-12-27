@@ -23,7 +23,7 @@ and [Adler 0.17.0](https://github.com/commit3296/adler/blob/v0.17.0/README.md).*
 | An HTML file that displays without JavaScript or remote avatar requests | Adler's self-contained HTML report |
 | Newline-delimited JSON for another application | Both projects support NDJSON |
 
-[Maigret's installation notes](https://github.com/soxoj/maigret/blob/v0.6.7/README.md#installation)
+[Maigret's installation notes](https://github.com/soxoj/maigret/tree/v0.6.7#installation)
 list extra dependencies for PDF generation, including graphics libraries on
 Linux and macOS. If PDF is mandatory, check those requirements before
 choosing a deployment environment.
