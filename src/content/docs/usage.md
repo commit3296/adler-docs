@@ -238,8 +238,8 @@ process or on a different host.
   `ScanFilter` shape as `scan_username`.
 - `doctor_check` — health probe one named site; useful for triaging
   "why didn't this site come back Found?".
-- `get_scan_history` — recent persisted scans from
-  `$XDG_CACHE_HOME/adler/scans/` (where `adler --web` writes).
+- `get_scan_history` — recent saved scans from the configured
+  [history directory](/web-ui/#history).
 - `diff_scans` — compare two persisted scan ids; returns added /
   removed Found accounts, verdict changes, and profile-evidence changes.
 - `get_investigation_report` — return a case-level report as direct JSON

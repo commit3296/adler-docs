@@ -58,5 +58,7 @@ per-file counts and the six synthetic outcomes.
 The [reproduction instructions](https://github.com/commit3296/adler/tree/main/bench/registry-quality)
 explain how to run the same test module against each release with its locked
 dependencies. The comparison rejects changes in the test module hash or
-either class size. It flags an increase in either error count or either
+either class size. The v0.18 development build also checks the audit hash
+and reconciles metadata totals with both input files.
+It flags an increase in either error count or either
 uncertain count. Metadata changes appear separately for review.

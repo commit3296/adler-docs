@@ -76,8 +76,15 @@ source metadata when present.
 
 ### History
 
-Every finished scan is persisted to `~/.cache/adler/scans/` (oldest 200,
-atomic writes). Reopen any past scan via `#/scan/<id>` deep-links.
+The Web UI keeps up to **200 of the newest completed scans**. It writes
+JSON files under `$XDG_CACHE_HOME/adler/scans/` or `$HOME/.cache/adler/scans/`.
+Reopen a saved scan via `#/scan/<id>`. Exported reports are separate files
+and remain where you saved them.
+
+In v0.17.0, use a separate `XDG_CACHE_HOME` for temporary Web and MCP sessions.
+The v0.18 development build also accepts `--scans-dir` for both. Specify the
+same directory on each process only if they should share history. Changing
+the directory leaves existing files in place.
 
 <figure>
   <img
