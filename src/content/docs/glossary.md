@@ -198,8 +198,7 @@ aggregation](#negative-priority-aggregation).
 
 How [signals](#signal) vote: any `NotFound` vote wins over `Found`; no
 votes → [`Uncertain`](#uncertain). Optimised for fewer false positives
-on sites that return `200` for every username (the common Sherlock
-failure mode).
+on sites that return `200` for every username.
 
 ## P
 
