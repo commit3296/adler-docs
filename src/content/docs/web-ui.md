@@ -74,6 +74,10 @@ source metadata when present.
   <figcaption>Expanded result row showing confidence reasons, signal evidence, profile evidence, and case-file exports.</figcaption>
 </figure>
 
+In the v0.18 development build, use **Tab** to focus a site name.
+Press **Enter** or **Space** to show or hide its evidence. Tab to a tag
+and press either key to add that filter without changing the open row.
+
 ### History
 
 The Web UI keeps up to **200 of the newest completed scans**. It writes
@@ -85,6 +89,10 @@ In v0.17.0, use a separate `XDG_CACHE_HOME` for temporary Web and MCP sessions.
 The v0.18 development build also accepts `--scans-dir` for both. Specify the
 same directory on each process only if they should share history. Changing
 the directory leaves existing files in place.
+
+The v0.18 development build saves the original filter context with each
+completed scan. JSON and HTML reports use that context to count disabled
+sites even if the catalog changes before you reopen the scan.
 
 <figure>
   <img
@@ -160,6 +168,10 @@ scenes: `POST /api/scan/:id/refilter` with the same shape as
 and opens one against the successor. Refilter requires a *running*
 scan: finished scans return 400 `scan_finished` — for those, just
 start a fresh scan instead.
+
+In the v0.18 development build, the successor's final totals and saved
+history include both the carried results and the new results. This fix
+cannot recover rows missing from files saved by older versions.
 
 ### NSFW gate
 
