@@ -38,7 +38,7 @@ investigation reports, troubleshooting).
 │   │   └── adler.css             # Starlight var overrides → SPA theme
 │   └── content.config.ts
 ├── astro.config.mjs              # sidebar + site config
-├── .nvmrc                        # Node 22 — Astro 6.x minimum
+├── .nvmrc                        # Node 24 for Astro 7
 └── package.json
 ```
 
@@ -76,7 +76,7 @@ Cloudflare Pages owns build + deploy. Settings:
 | Framework preset      | Astro                |
 | Build command         | `npm run build`      |
 | Build output directory| `dist`               |
-| Node version          | `22` (`.nvmrc`)      |
+| Node version          | `24` (`.nvmrc`)      |
 
 Every push to `main` triggers a production build; every PR gets a
 preview deployment with its own URL — so doc changes can be reviewed

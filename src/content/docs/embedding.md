@@ -8,7 +8,7 @@ description: Drive adler-core from your own Rust code — minimal worked example
 
 <aside class="tldr">
 
-- **Rust:** add `adler-core = "0.15"`, build a `Client`, call `executor::run` — minimal example below.
+- **Rust:** add `adler-core = "0.17"`, build a `Client`, call `executor::run` — minimal example below.
 - **Other languages:** shell out to `adler --format ndjson <username>` and parse one outcome per line. Python / Go / Node examples in [Driving Adler from other languages](#driving-adler-from-other-languages).
 - **Knobs you'll actually touch:** `Client::builder()` (timeout, retries, browser, escalation), `Registry::filter` (tags / regex), `Site::access` (egress / session policy).
 - **Telemetry:** every `CheckOutcome` carries `transport`, `escalations`, `evidence`, `profile_evidence`, and `confidence` — preserve them through your pipeline so consumers can explain why a result was trusted.
@@ -27,9 +27,19 @@ this page covers the worked example and the notable knobs.
 
 ## Adding the dependency
 
+If v0.17.0 is unavailable on crates.io, use the Git tag in `Cargo.toml`.
+
 ```toml
 [dependencies]
-adler-core = "0.15"
+adler-core = { git = "https://github.com/commit3296/adler.git", tag = "v0.17.0" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+For a registry release, use the version requirement below.
+
+```toml
+[dependencies]
+adler-core = "0.17"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -39,7 +49,7 @@ To opt into the TLS-fingerprint impersonation transport, enable the
 
 ```toml
 [dependencies]
-adler-core = { version = "0.15", features = ["impersonate"] }
+adler-core = { version = "0.17", features = ["impersonate"] }
 ```
 
 ## Minimal worked example
@@ -260,5 +270,12 @@ Pre-1.0 SemVer.
   avatar-hash evidence. These are additive serde shapes; older persisted
   scans still load and derive missing confidence / clusters at read time.
 
-Each change has a migration block in
+- **0.17.0** — persisted scans and investigation reports now use
+  schema version 5. Update readers before importing new files. Handle
+  `client_challenge` and `cloudfront_challenge` as uncertain results.
+  In Rust, update exhaustive matches on `UncertainReason` for
+  `ClientChallenge` and `CloudfrontChallenge`, and on `ProtectionKind`
+  for `ClientChallenge`.
+
+See the release notes in
 [the CHANGELOG](https://github.com/commit3296/adler/blob/main/CHANGELOG.md).

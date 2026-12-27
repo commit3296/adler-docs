@@ -43,8 +43,8 @@ You'll spend about 15 minutes. By the end, you'll have:
 
 ## Step 1 — Install
 
-Pick whichever path matches your machine; both arrive at the same
-`adler` binary on `PATH`:
+For v0.17.0, follow the [release installation instructions](/install/#install-v0170).
+For the latest version on crates.io, choose one of these commands.
 
 ```bash
 # Pre-built binaries (fastest)
@@ -64,7 +64,7 @@ Confirm:
 
 ```bash
 adler --version
-# adler 0.15.0
+# adler 0.17.0
 ```
 
 The [Install](/install/) page covers every flavour in more depth if
