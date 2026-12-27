@@ -1,0 +1,53 @@
+---
+import DefaultHead from "@astrojs/starlight/components/Head.astro";
+
+const { head, entry } = Astro.locals.starlightRoute;
+const home = Astro.url.pathname === "/";
+const site = new URL("/", Astro.site).href;
+const screenshot = new URL("/screenshots/01-live-scan.webp", site).href;
+const repository = "https://github.com/commit3296/adler";
+const appId = site + "#software";
+
+// Keep Starlight's canonical link, page descriptions and other default tags.
+if (home) {
+    const title = "Adler — Open-source username search in Rust";
+    for (const tag of head) {
+        if (tag.tag === "title") tag.content = title;
+        if (tag.attrs?.property === "og:title") tag.attrs.content = title;
+        if (tag.attrs?.property === "og:type") tag.attrs.content = "website";
+    }
+}
+
+const software = {
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "SoftwareApplication",
+            "@id": appId,
+            name: "Adler",
+            url: site,
+            description: entry.data.description,
+            operatingSystem: ["Linux", "macOS", "Windows"],
+            applicationCategory: "UtilitiesApplication",
+            downloadUrl: repository + "/releases/latest",
+            sameAs: "https://crates.io/crates/adler-cli",
+            screenshot,
+        },
+        {
+            "@type": "SoftwareSourceCode",
+            "@id": repository,
+            name: "Adler",
+            programmingLanguage: "Rust",
+            codeRepository: repository,
+            license: repository + "/blob/main/LICENSE",
+            targetProduct: { "@id": appId },
+        },
+    ],
+};
+---
+<DefaultHead />
+<meta property="og:image" content={screenshot} />
+<meta property="og:image:alt" content="Adler web interface showing live username search results" />
+{home && (
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(software).replace(/</g, "\\u003c")} />
+)}

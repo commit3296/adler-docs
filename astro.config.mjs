@@ -14,7 +14,7 @@ export default defineConfig({
     // Astro applies remark-gfm to .md files by default, but the MDX
     // integration does NOT inherit the default plugin list — so tables /
     // task lists / autolinks silently render as plain text in `.mdx`
-    // pages (e.g. the compare table on the landing page). Adding it
+    // pages. Adding it
     // here propagates GFM to both `.md` and `.mdx`.
     markdown: {
         processor: unified({ remarkPlugins: [remarkGfm] }),
@@ -27,13 +27,14 @@ export default defineConfig({
             // the font / letter-spacing / colour to match exactly.
             title: "ADLER",
             description:
-                "OSINT username search across ~3,000 sites — built for operators reaching Cloudflare-walled, TLS-fingerprinted, geo-restricted, login-walled sites.",
+                "Open-source username search in Rust with a CLI, web UI and MCP server. Review evidence, distinguish uncertain results and export reports.",
             // Match the SPA's design system (`adler-server/web/src/ui/tokens.css`):
             // pitch-black surface, red brand accent, 2 px corners, JetBrains
             // Mono + system sans. The empty ThemeSelect override hides the
             // light/dark switcher — the SPA is dark-only, the docs follow.
             customCss: ["./src/styles/adler.css"],
             components: {
+                Head: "./src/components/Head.astro",
                 ThemeSelect: "./src/components/ThemeSelect.astro",
             },
             // Mermaid v11 loaded once at <head>, themed to the SPA's
@@ -115,6 +116,14 @@ mermaid.initialize({
             // Link by slug so renames in src/content/docs/ surface as
             // build errors rather than silent 404s.
             sidebar: [
+                {
+                    label: "Compare",
+                    items: [
+                        { slug: "compare", label: "Overview" },
+                        { slug: "alternatives/sherlock", label: "Adler vs Sherlock" },
+                        { slug: "alternatives/maigret", label: "Adler vs Maigret" },
+                    ],
+                },
                 {
                     label: "Tutorials",
                     items: [

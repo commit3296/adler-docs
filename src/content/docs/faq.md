@@ -41,20 +41,12 @@ browser backend on its own once `--browser-backend` is set.
 
 ## Why does Adler report fewer Found accounts than Sherlock or Maigret?
 
-**Because Adler verifies its `NotFound`s. Sherlock and Maigret return
-`NotFound` even when the response was a Cloudflare wall — Adler reports
-`Uncertain(reason)` instead. Check the Uncertain bucket; most of the
-"missing" hits are there with a reason.**
-
-Adler's `NotFound` literally means "the site returned a working response
-that says this account does not exist." Sherlock and Maigret count
-"I got blocked at the first wall" the same way — that's a false
-negative, not a verdict. Once you resolve the wall (browser backend,
-residential IP, sessions), the Uncertain rows flip to Found.
-
-See [Access engine](/access-engine/) for the toolkit and [Site
-registry → Detection rate](/site-registry/#detection-rate) for the
-quantified gap.
+The totals can differ in either direction. Tools use different site lists,
+rules and reporting conventions. For a fair comparison, start with the same
+set of sites and accounts you control. Check the evidence for each disputed
+result and count inconclusive responses separately. See the
+[comparison of Adler, Sherlock and Maigret](/compare/) for differences in
+interfaces and report formats.
 
 ## How do I scan Instagram, X (Twitter), or Threads?
 
@@ -154,8 +146,7 @@ Browserbase quota burning on surprise browser fetches.**
 
 Three common reasons to disable:
 
-- **Benchmarking** the cheap path's recall without the access engine's
-  lift on top — comparable to Sherlock / Maigret then.
+- **Benchmarking** the default HTTP client in isolation.
 - **Cost control** when running on a Browserbase quota you don't want
   spent on surprise escalations.
 - **Strict cheap-path semantics** for a CI-style gate that should only

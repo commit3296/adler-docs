@@ -1,6 +1,6 @@
 ---
 title: Site registry
-description: Where the ~3,000-site registry comes from, how detection signals work, and how to validate / heal stale signatures.
+description: Adler registry sources, enabled entries, detection signals, data licensing and signature validation.
 ---
 
 <p class="audience-badge audience-contributor">For contributors · registry</p>
@@ -9,7 +9,7 @@ description: Where the ~3,000-site registry comes from, how detection signals wo
 
 ## Lineage
 
-The default registry (`adler-core/data/sites.json`, ~2.5k sites) is
+The default registry (`adler-core/data/sites.json`, 1,900 entries in v0.17.0) is
 generated from MIT-licensed upstream data — the [Sherlock
 project](https://github.com/sherlock-project/sherlock) (base) plus the
 [Maigret project](https://github.com/soxoj/maigret) (engine-inherited
@@ -19,7 +19,7 @@ and `scripts/import_maigret.py`.
 A supplementary registry derived from
 [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) ships in
 `adler-core/data/sites_wmn.json` and is **included by default** for
-maximum coverage — it adds ~675 sites with two-sided body+status
+maximum coverage — it adds 675 entries with two-sided body+status
 detection signatures. The file is licensed CC BY-SA 4.0; if you
 redistribute Adler scan output and need an MIT-only data lineage, pass
 `--no-wmn` to drop the tranche.
@@ -76,49 +76,13 @@ in the repository.
 
 ## Detection rate
 
-Recall depends on where you scan from. A `--doctor` pass on 2026-05-26
-against the bundled registry (411 sites):
+In v0.17.0, 2,510 of 2,575 bundled entries are enabled. These counts describe
+the registry configuration. They cannot tell you how many sites will return
+a conclusive result or how often the result will be correct.
 
-| Scan source | Sites where a known-existing account is found | Recall |
-| --- | ---: | ---: |
-| Datacenter IP (Hetzner / Leaseweb DE) | 282 / 411 | 68.6% |
-| US residential proxy pool (DECODO) | **305 / 411** | **74.2%** |
-
-The residential lift is real: ~40 sites swap their verdict between
-`Uncertain` (datacenter) and `Found` (residential) — most are
-Cloudflare-walled or geo-restricted (RU-segment, plus platforms like
-Reddit, Imgur, Patreon). The remaining ~26% breaks down roughly as:
-
-- **Bot-protected sites** tagged `bot-protected` (Instagram and X /
-  Twitter today) — these serve a JS login wall to a plain HTTP request;
-  a clean IP doesn't help, you need a browser backend. Exclude them with
-  `--exclude-tag bot-protected`.
-- **Stale Sherlock-imported `known_present` accounts** that no longer
-  exist on the live site. The `--doctor --suggest-known-present` tool
-  (new in v0.4.0) probes a small candidate pool (the site's brand name,
-  plus `torvalds` / `octocat` / `admin` / …) and prints a paste-ready
-  snippet for any site where it finds a live account. Discovery surfaced
-  19 healable entries on the most recent sweep; the remaining
-  placeholders need either a contributor-found candidate or a deeper
-  repair via `--doctor --fix`.
-- **Sites whose detection rule fires for *every* username** — signal
-  repair territory, not username repair. `--doctor --fix` diffs the
-  responses and proposes a tighter signal.
-- **Sites that don't reliably distinguish found from not-found** on
-  their canonical profile page — investigated rather than shipped as
-  false-positive entries. Reddit uses an opt-in OAuth session path,
-  Pinterest and TikTok use public oEmbed endpoints, and Threads remains
-  parked behind a login wall. See issues
-  [#11–#14](https://github.com/commit3296/adler/issues?q=is%3Aissue+label%3A%22help+wanted%22)
-  for the specific failure modes and what would unblock each.
-
-Run the same check yourself: `adler --doctor` (uses your current IP) or
-`adler --doctor --proxy <url>` (via your own proxy). With
-`--browser-backend browserbase` the doctor's `--fix` mode routes
-bot-protected sites through a real Chrome session, so the diff sees real
-profile pages rather than two identical login walls. With
-`--suggest-known-present` you get an `OVERRIDES` block per healable
-site.
+The [registry health checks](https://github.com/commit3296/adler/blob/v0.17.0/docs/registry-health-baselines.md)
+use sample accounts. To interpret a test, check the date, sample size and
+number of uncertain outcomes before drawing conclusions about coverage.
 
 ## Validating signatures
 

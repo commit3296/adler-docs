@@ -21,9 +21,12 @@ investigation reports, troubleshooting).
 ├── public/                       # static assets served verbatim
 ├── src/
 │   ├── components/
+│   │   ├── Head.astro            # social cards and software metadata
 │   │   └── ThemeSelect.astro     # empty override → hides theme switcher
 │   ├── content/docs/             # the actual pages, slugs map to URLs
 │   │   ├── index.mdx
+│   │   ├── compare.md
+│   │   ├── alternatives/
 │   │   ├── install.md
 │   │   ├── quickstart.md
 │   │   ├── first-scan.md
@@ -81,6 +84,21 @@ Cloudflare Pages owns build + deploy. Settings:
 Every push to `main` triggers a production build; every PR gets a
 preview deployment with its own URL — so doc changes can be reviewed
 visually before merge.
+
+## Discovery checks after deployment
+
+1. Check the live `/robots.txt`, `/llms.txt` and `/sitemap-index.xml`. Compare
+   the live directives with the build, since Cloudflare can add rules.
+2. Verify ownership of `https://adler-docs.pages.dev/` in Google Search Console
+   and Bing Webmaster Tools. Submit the sitemap index and inspect the homepage,
+   `/compare/`, `/alternatives/sherlock/` and `/alternatives/maigret/`.
+   Record index status and inspection date separately from HTTP availability.
+3. Check aggregate referral domains for ChatGPT, Gemini, Claude and Perplexity
+   in available analytics. Keep docs traffic separate from GitHub referrals.
+   Missing referral data is inconclusive. Avoid collecting query text.
+4. Recheck versioned primary sources when updating comparison pages. Repeat
+   the [recommendation survey](https://github.com/commit3296/adler/tree/main/bench/recommendations)
+   after indexing and compare identical questions and modes.
 
 ## Contributing
 

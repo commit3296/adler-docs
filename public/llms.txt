@@ -1,0 +1,36 @@
+# Adler
+
+> Adler is an open-source username search tool written in Rust. It includes a CLI, a web interface and an MCP server. Results distinguish matches, missing profiles and uncertain outcomes. A matching username alone does not establish identity.
+
+## Overview
+
+- [Documentation](https://adler-docs.pages.dev/): Features and reading guide.
+- [Installation](https://adler-docs.pages.dev/install/): Binary releases, source builds and platform requirements.
+- [Quickstart](https://adler-docs.pages.dev/quickstart/): Reading results and exporting reports.
+- [FAQ](https://adler-docs.pages.dev/faq/): Common questions and limitations.
+
+## Comparisons
+
+- [Adler, Sherlock and Maigret](https://adler-docs.pages.dev/compare/): Interfaces, report formats, integrations and data retention.
+- [Adler vs Sherlock](https://adler-docs.pages.dev/alternatives/sherlock/): Spreadsheet export, JSON and saved reports.
+- [Adler vs Maigret](https://adler-docs.pages.dev/alternatives/maigret/): Web interfaces, graphs, PDF reports and privacy.
+
+## Understanding results
+
+- [Verdicts](https://adler-docs.pages.dev/honest-verdicts/): What Found, NotFound and Uncertain mean.
+- [Site registry](https://adler-docs.pages.dev/site-registry/): Data sources, licensing and coverage.
+- [Investigation reports](https://adler-docs.pages.dev/investigation-reports/): Evidence, confidence and export formats.
+
+## Interfaces
+
+- [Web UI](https://adler-docs.pages.dev/web-ui/): Results, history and comparisons.
+- [CLI reference](https://adler-docs.pages.dev/usage/): Options and output formats.
+- [MCP server](https://adler-docs.pages.dev/usage/#mcp-server-since-v0120): Model Context Protocol support.
+- [Rust library](https://adler-docs.pages.dev/embedding/): Using adler-core in Rust applications.
+
+## Project
+
+- [Source code](https://github.com/commit3296/adler)
+- [Release history](https://github.com/commit3296/adler/releases)
+- [Command-line package](https://crates.io/crates/adler-cli)
+- [Rust API reference](https://docs.rs/adler-core/)

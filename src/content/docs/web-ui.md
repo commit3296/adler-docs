@@ -159,7 +159,7 @@ start a fresh scan instead.
 Off by default; the toggle is hidden behind a confirmation, matching the
 CLI's `--nsfw` opt-in.
 
-### Access engine view <span class="since-chip">since v0.11</span>
+### Access engine view <span id="access-engine-view" class="since-chip">since v0.11</span>
 
 The shield icon in the top bar opens a read-only panel showing what's
 loaded from `--proxy-pool` (name, country, kind per egress — *never*
@@ -177,7 +177,7 @@ by updating the TOML files and restarting the server.
   <figcaption>Access engine modal exposes only non-secret routing and session metadata.</figcaption>
 </figure>
 
-### Per-scan egress subset <span class="since-chip">since v0.11</span>
+### Per-scan egress subset <span id="per-scan-egress-subset" class="since-chip">since v0.11</span>
 
 When a pool is loaded, Advanced filters shows an Egress section that
 toggles named entries from the pool; the next scan routes through that

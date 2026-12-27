@@ -139,7 +139,7 @@ on the bot-protected subset, but on the rest of the registry they'd add
 latency for no recall gain — which is why routing is opt-in and
 tag-driven, not blanket.
 
-## Automatic escalation <span class="since-chip">since v0.11.0</span>
+## Automatic escalation <span id="automatic-escalation" class="since-chip">since v0.11.0</span>
 
 The pre-tag routing above handles sites the registry has *already* marked
 as `bot-protected`. It can't help with the long tail — sites that look
@@ -261,7 +261,7 @@ behaviour stays unchanged — no match still yields
 `Uncertain(GeoUnavailable)`. 685 sites in the embedded registry opt
 into this automatically.
 
-## Sessions (reach login-walled sites) <span class="since-chip">since v0.10</span>
+## Sessions (reach login-walled sites) <span id="sessions-reach-login-walled-sites" class="since-chip">since v0.10</span>
 
 Some sites only show a profile to a logged-in user (Instagram, Threads,
 Reddit's JSON). A site can declare `access.session = "<name>"` in the
@@ -295,7 +295,7 @@ Header values are secrets — redacted from logs, never written to scan
 output. Using a sock-puppet account may breach a site's ToS; that's an
 operator decision within your engagement's scope.
 
-## TLS-fingerprint impersonation <span class="since-chip">since v0.10</span>
+## TLS-fingerprint impersonation <span id="tls-fingerprint-impersonation" class="since-chip">since v0.10</span>
 
 Some sites read the TLS handshake's JA3 / JA4 fingerprint and serve a
 block page to anything that doesn't look like a real browser — `rustls`
