@@ -19,6 +19,7 @@
 
 - [Verdicts](https://adler-docs.pages.dev/honest-verdicts/): What Found, NotFound and Uncertain mean.
 - [Site registry](https://adler-docs.pages.dev/site-registry/): Data sources, licensing and coverage.
+- [Registry quality](https://adler-docs.pages.dev/quality/): Metadata completeness and synthetic test results by release.
 - [Investigation reports](https://adler-docs.pages.dev/investigation-reports/): Evidence, confidence and export formats.
 
 ## Interfaces

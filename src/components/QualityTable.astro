@@ -1,0 +1,70 @@
+---
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+interface Props {
+    section: "metadata" | "synthetic";
+}
+
+const { section } = Astro.props;
+const rows = {
+    metadata: [
+        ["Input entries", "entries"],
+        ["Missing an explicit source tag", "source_tag_missing"],
+        ["No tags at all", "tags_missing"],
+        ["Missing a positive example", "known_present_missing"],
+        ["Only the example “blue”", "known_present_blue_only"],
+        ["Disabled as duplicates", "disabled_duplicate"],
+        ["Disabled for structural limitations", "disabled_honest_limits"],
+        ["Disabled without an explanation", "disabled_reason_missing"],
+        ["Total disabled", "disabled"],
+    ],
+    synthetic: [
+        ["Correctly reported present", "tp"],
+        ["Correctly reported absent", "tn"],
+        ["False positives", "fp"],
+        ["False negatives", "fn"],
+        ["Uncertain when present", "uncertain_positive"],
+        ["Uncertain when absent", "uncertain_negative"],
+    ],
+};
+
+// Render the same JSON files that readers can download.
+const reports = ["v0.16.0", "v0.17.0"].map((version) => {
+    const path = join(process.cwd(), "public", "quality", version + ".json");
+    const report = JSON.parse(readFileSync(path, "utf8"));
+    if (report.version !== version || !report.suite_sha256 || !report.metadata_script_sha256) {
+        throw new Error("Invalid quality snapshot " + version);
+    }
+    const counts = section === "metadata" ? report.metadata.totals : report.synthetic;
+    for (const [, key] of rows[section]) {
+        if (!Number.isSafeInteger(counts[key]) || counts[key] < 0) {
+            throw new Error("Invalid count " + version + " / " + key);
+        }
+    }
+    return { version, counts, suite: report.suite_sha256, audit: report.metadata_script_sha256 };
+});
+if (reports.some((r) => r.suite !== reports[0].suite || r.audit !== reports[0].audit)) {
+    throw new Error("Quality snapshots use different measurement code");
+}
+---
+<table>
+    <thead>
+        <tr>
+            <th scope="col">{section === "metadata" ? "Measure" : "Outcome"}</th>
+            {reports.map(({ version }) => <th scope="col">{version}</th>)}
+        </tr>
+    </thead>
+    <tbody>
+        {rows[section].map(([label, key]) => (
+            <tr>
+                <th scope="row">{label}</th>
+                {reports.map(({ counts }) => <td>{counts[key].toLocaleString("en-US")}</td>)}
+            </tr>
+        ))}
+    </tbody>
+</table>
+<style>
+    td, th[scope="col"]:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+    th[scope="row"] { font-weight: normal; text-align: left; }
+</style>

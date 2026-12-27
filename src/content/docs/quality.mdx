@@ -1,0 +1,62 @@
+---
+title: Registry quality
+description: Compare Adler v0.16.0 and v0.17.0 by source attribution, missing metadata, disabled entries and synthetic verdicts. Download both audit reports.
+---
+
+import QualityTable from '../../components/QualityTable.astro';
+
+**27 December 2026** · Published by the Adler project
+
+Adler v0.17.0 marks one additional duplicate as disabled. The two releases
+produced identical verdict counts on the same synthetic cases. We did
+not contact live sites, so current availability and real-world accuracy
+remain unknown.
+
+## Registry metadata
+
+The audit reads both bundled files before merging or filtering them. This
+explains why the table includes more than the [2,213 entries listed by
+default in v0.17.0](/site-registry/#how-many-entries-are-listed-by-default).
+
+<QualityTable section="metadata" />
+
+Rows overlap. For example, entries without tags also lack a source tag.
+The 61 disabled duplicates are separate from overlaps the loader removes
+when it combines the files.
+
+**Attribution.** Of the 2,575 input entries in v0.17.0, 1,540 carry a Maigret
+source tag and 675 carry a WhatsMyName tag. We leave the remaining 360
+unattributed at entry level. A file's overall lineage cannot identify
+the origin of every record.
+
+**Freshness.** Neither release stores a verification date per entry.
+A positive example may be stale. We count `blue` separately because it
+can be a placeholder, but its presence alone cannot establish an error.
+The audit date describes when we read the files.
+
+## Synthetic verdicts
+
+We assigned six fictional cases to each class, present and absent. The
+Rust aggregator received artificial signals, including deliberate
+mistakes, conflicting votes and empty inputs. This isolates the decision
+step from site rules, parsing and network behavior.
+
+<QualityTable section="synthetic" />
+
+In each release, 8 of 12 cases produced a decision and 6 of those 8
+decisions were correct. The four [uncertain outcomes](/honest-verdicts/)
+stay separate. These proportions depend on how we constructed the cases.
+They cannot predict the chance that a real result is correct.
+
+## How to verify the comparison
+
+Download the [v0.16.0 snapshot](/quality/v0.16.0.json) and
+[v0.17.0 snapshot](/quality/v0.17.0.json). Each JSON file includes the
+release commit, hashes of both input files, the audit and test code hashes,
+per-file counts and the six synthetic outcomes.
+
+The [reproduction instructions](https://github.com/commit3296/adler/tree/main/bench/registry-quality)
+explain how to run the same test module against each release with its locked
+dependencies. The comparison rejects changes in the test module hash or
+either class size. It flags an increase in either error count or either
+uncertain count. Metadata changes appear separately for review.

@@ -38,7 +38,8 @@ The two files overlap, so adding their lengths overstates coverage.
 
 The loader compares names without regard to case and compares URL templates
 exactly. Counts describe entries, which can share a domain. They do not
-measure availability or accuracy.
+measure availability or accuracy. See the [quality report](/quality/) for
+metadata gaps and synthetic results across releases.
 
 ## Detection signals
 
