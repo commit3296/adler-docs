@@ -6,6 +6,14 @@ description: cargo binstall, cargo install, build from source.
 <p class="audience-badge audience-operator">For operators · running scans</p>
 <span class="type-chip type-howto">How-to</span>
 
+## Install v0.17.0
+
+Download the archive for your platform from the
+[GitHub release](https://github.com/commit3296/adler/releases/tag/v0.17.0)
+or [build from the tagged source](#from-the-repository).
+Cargo commands use the latest version available on crates.io, which may
+lag behind the GitHub release. Check the result with `adler --version`.
+
 ## From `cargo binstall` (recommended)
 
 Pre-built binary from the GitHub release — instant, no compile:
@@ -46,7 +54,7 @@ The feature pulls in BoringSSL and needs `cmake`, a C++ compiler, and
 ## From the repository
 
 ```bash
-git clone https://github.com/commit3296/adler.git
+git clone --branch v0.17.0 https://github.com/commit3296/adler.git
 cd adler
 # Use Node.js 24 to build the embedded Web UI.
 (cd adler-server/web && npm ci && npm run build)

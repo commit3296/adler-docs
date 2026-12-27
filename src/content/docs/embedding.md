@@ -27,6 +27,16 @@ this page covers the worked example and the notable knobs.
 
 ## Adding the dependency
 
+If v0.17.0 is unavailable on crates.io, use the Git tag in `Cargo.toml`.
+
+```toml
+[dependencies]
+adler-core = { git = "https://github.com/commit3296/adler.git", tag = "v0.17.0" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+For a registry release, use the version requirement below.
+
 ```toml
 [dependencies]
 adler-core = "0.17"
