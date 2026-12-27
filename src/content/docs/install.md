@@ -147,15 +147,15 @@ gh release download "$TAG" --repo commit3296/adler \
 cosign verify-blob \
   --certificate "$ARCHIVE.pem" \
   --signature   "$ARCHIVE.sig" \
-  --certificate-identity-regexp '^https://github\.com/commit3296/adler/\.github/workflows/release\.yml@refs/tags/v[0-9]+\.[0-9]+\.[0-9]+' \
+  --certificate-identity "https://github.com/commit3296/adler/.github/workflows/release.yml@refs/tags/$TAG" \
   --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
   "$ARCHIVE"
 ```
 
-A successful verification prints `Verified OK`. The identity-regex
-pins the signer to *this* repository's `release.yml` at a SemVer tag
-— a forged archive uploaded under a different workflow won't satisfy
-it.
+A successful verification prints `Verified OK`. The certificate identity
+must match the Adler release workflow and the exact tag selected above.
+Use a separate download directory for each tag to keep archives and their
+signatures together.
 
 ## For distro packagers
 
