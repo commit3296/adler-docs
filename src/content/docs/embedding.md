@@ -8,7 +8,7 @@ description: Drive adler-core from your own Rust code — minimal worked example
 
 <aside class="tldr">
 
-- **Rust:** add `adler-core = "0.19"`, build a `Client`, call `executor::run` — minimal example below.
+- **Rust:** add `adler-core = "0.20"`, build a `Client`, call `executor::run` — minimal example below.
 - **Other languages:** shell out to `adler --format ndjson <username>` and parse one outcome per line. Python / Go / Node examples in [Driving Adler from other languages](#driving-adler-from-other-languages).
 - **Knobs you'll actually touch:** `Client::builder()` (timeout, retries, browser, escalation), `Registry::filter` (tags / regex), `Site::access` (egress / session policy).
 - **Telemetry:** every `CheckOutcome` carries `transport`, `escalations`, `evidence`, `profile_evidence`, and `confidence` — preserve them through your pipeline so consumers can explain why a result was trusted.
@@ -31,7 +31,7 @@ To pin the library to the release tag, use this dependency in `Cargo.toml`.
 
 ```toml
 [dependencies]
-adler-core = { git = "https://github.com/commit3296/adler.git", tag = "v0.19.0" }
+adler-core = { git = "https://github.com/commit3296/adler.git", tag = "v0.20.0" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -39,7 +39,7 @@ For a registry release, use the version requirement below.
 
 ```toml
 [dependencies]
-adler-core = "0.19"
+adler-core = "0.20"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -49,7 +49,7 @@ To opt into the TLS-fingerprint impersonation transport, enable the
 
 ```toml
 [dependencies]
-adler-core = { version = "0.19", features = ["impersonate"] }
+adler-core = { version = "0.20", features = ["impersonate"] }
 ```
 
 ## Minimal worked example
@@ -277,6 +277,7 @@ Pre-1.0 SemVer.
   `ClientChallenge` and `CloudfrontChallenge`, and on `ProtectionKind`
   for `ClientChallenge`.
 
+- **0.20.0** — review [saved revisions, point scores and Rust API changes](/upgrade-020/) before updating report consumers.
 - **0.19.0** — review [cache coordination and registry validation](/upgrade-019/) before upgrading shared writers or loading custom registries.
 
 See the release notes in
