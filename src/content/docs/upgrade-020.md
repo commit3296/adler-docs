@@ -1,11 +1,11 @@
 ---
-title: v0.20.0-rc.1 release notes and migration
-description: Preview changes to saved reports, verdict points, private replay, Web and MCP clients. Test a copy of v0.19.0 history and roll back safely.
+title: v0.20.0 release notes and migration
+description: Review changes to saved reports, verdict points, private replay, Web and MCP clients. Test a copy of v0.19.0 history and roll back safely.
 ---
 
-This page covers the **release candidate**. The [stable installation
-guide](/install/) still targets v0.19.0. Run `adler --version` to check
-your binary before trying these options.
+Follow the [installation guide](/install/) and check that
+`adler --version` reports **0.20.0**. History remains in JSON.
+No database migration or bulk rewrite is required.
 
 ## What changes
 
@@ -120,8 +120,8 @@ leaves the previous saved record intact.
 
 ## Roll back
 
-Export in-memory changes and stop the candidate. Keep its files separate.
+Export in-memory changes and stop v0.20.0. Keep its files separate.
 Reopen your original backup with [v0.19.0](/upgrade-019/). Compare a known
-report with its earlier export. Try candidate-created files separately
+report with its earlier export. Try files created by v0.20.0 separately
 on a disposable copy before combining histories. Earlier versions can
 interpret identical source data differently.

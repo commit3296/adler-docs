@@ -135,7 +135,7 @@ mermaid.initialize({
                     label: "How-to guides",
                     items: [
                         { slug: "install" },
-                        { slug: "upgrade-020", label: "v0.20 upgrade preview" },
+                        { slug: "upgrade-020", label: "Upgrading to v0.20.0" },
                         { slug: "web-ui" },
                         { slug: "investigation-reports" },
                         { slug: "embedding" },
