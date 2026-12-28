@@ -13,7 +13,7 @@ const rows = {
         ["Missing an explicit source tag", "source_tag_missing"],
         ["No tags at all", "tags_missing"],
         ["Missing a positive example", "known_present_missing"],
-        ["Only the example “blue”", "known_present_blue_only"],
+        ["Only the shared placeholder example", "known_present_blue_only"],
         ["Disabled as duplicates", "disabled_duplicate"],
         ["Disabled for structural limitations", "disabled_honest_limits"],
         ["Disabled without an explanation", "disabled_reason_missing"],
@@ -42,13 +42,25 @@ const reports = ["v0.18.0", "v0.19.0", "v0.20.0"].map((version) => {
             throw new Error("Invalid count " + version + " / " + key);
         }
     }
-    return { version, counts, suite: report.suite_sha256, audit: report.metadata_script_sha256 };
+    const fixtures = report.cases.map(
+        ({ id, expected }: { id: string; expected: string }) => [id, expected],
+    );
+    return {
+        version, counts,
+        fixtures: JSON.stringify(fixtures),
+        fixtureHash: report.fixture_sha256,
+        suite: report.suite_sha256,
+        audit: report.metadata_script_sha256,
+    };
 });
 if (reports.some((r) => r.suite !== reports[0].suite || r.audit !== reports[0].audit)) {
     throw new Error("Quality snapshots use different measurement code");
 }
+if (reports.some((r) => r.fixtures !== reports[0].fixtures || r.fixtureHash !== reports[0].fixtureHash)) {
+    throw new Error("Quality snapshots use different synthetic fixtures");
+}
 ---
-<table>
+<table data-historical={section}>
     <thead>
         <tr>
             <th scope="col">{section === "metadata" ? "Measure" : "Outcome"}</th>
@@ -57,7 +69,7 @@ if (reports.some((r) => r.suite !== reports[0].suite || r.audit !== reports[0].a
     </thead>
     <tbody>
         {rows[section].map(([label, key]) => (
-            <tr>
+            <tr data-key={key}>
                 <th scope="row">{label}</th>
                 {reports.map(({ counts }) => <td>{counts[key].toLocaleString("en-US")}</td>)}
             </tr>

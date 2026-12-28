@@ -1,0 +1,190 @@
+---
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+interface Metric {
+    label: string;
+    value: number | null;
+    unit: string;
+}
+interface Section {
+    title: string;
+    tag: string;
+    receipt: string;
+    denominator: number;
+    unit: string;
+    metrics: Record<string, Metric>;
+    notes: string[];
+    sources: Record<string, string>;
+    fixture_sha256?: string;
+}
+
+const file = "/quality/v0.21.0.json";
+const text = readFileSync(join(process.cwd(), "public", file), "utf8");
+const report = JSON.parse(text);
+const order = ["registry", "validation", "regressions", "outcomes", "runtime"];
+const validHash = (hash: string) => /^[a-f0-9]{64}$/.test(hash);
+const nonblank = (s: string) => typeof s === "string" && s.trim() !== "";
+if (report.schema_version !== 1 || report.tag !== "v0.21.0" || report.status !== "release"
+    || !/^[a-f0-9]{40}$/.test(report.revision)
+    || Object.keys(report.sections).length !== order.length
+    || text !== JSON.stringify(report, null, 2) + "\n") {
+    throw new Error("Invalid quality report");
+}
+
+// The generator hashes compact UTF-8 JSON in insertion order.
+// Render only fields in the aggregate schema, never raw input files.
+const sections = order.map((key) => {
+    const section: Section = report.sections[key];
+    const { receipt, ...body } = section;
+    if (section.tag !== report.tag || !nonblank(section.title) || !nonblank(section.unit)
+        || !Number.isSafeInteger(section.denominator) || section.denominator < 0
+        || !Array.isArray(section.notes) || !section.notes.length || !section.notes.every(nonblank)
+        || !Object.keys(section.sources).length || !Object.values(section.sources).every(validHash)
+        || (section.fixture_sha256 !== undefined && !validHash(section.fixture_sha256))
+        || createHash("sha256").update(JSON.stringify(body)).digest("hex") !== receipt) {
+        throw new Error("Invalid quality section " + key);
+    }
+    const rows = Object.entries(section.metrics);
+    if (!rows.length || rows.some(([, metric]) =>
+        !nonblank(metric.label) || !nonblank(metric.unit)
+        || (metric.value !== null && !Number.isSafeInteger(metric.value)))) {
+        throw new Error("Invalid quality metrics in " + key);
+    }
+    return { key, section, rows };
+});
+---
+<div class="preview">
+    <div class="download">
+        <a href={file} download>Download the {report.tag} release JSON</a>
+        <span>Source revision <code data-revision>{report.revision}</code></span>
+    </div>
+    <nav aria-label="Report sections">
+        {sections.map(({ key, section }) => <a href={`#preview-${key}`}>{section.title}</a>)}
+    </nav>
+    {sections.map(({ key, section, rows }) => (
+        <section data-section={key} aria-labelledby={`preview-${key}`}>
+            <h3 id={`preview-${key}`}>{section.title}</h3>
+            <p class="scope">
+                <span><span data-tag>{section.tag}</span> release</span>
+                <span>Denominator <strong data-denominator>{section.denominator}</strong> <span data-unit>{section.unit}</span></span>
+            </p>
+            <table aria-labelledby={`preview-${key}`}>
+                <thead>
+                    <tr><th scope="col">Measure</th><th scope="col">Result</th></tr>
+                </thead>
+                <tbody>
+                    {rows.map(([id, metric]) => (
+                        <tr data-metric={id} data-value={String(metric.value)}>
+                            <th scope="row">{metric.label}</th>
+                            <td>
+                                <span data-number>{metric.value ?? "Unknown"}</span>{" "}
+                                <span data-unit>{metric.unit}</span>
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            <ul>{section.notes.map((note) => <li>{note}</li>)}</ul>
+            <div class="digests">
+                <p>Receipt SHA-256 <code data-receipt>{section.receipt}</code></p>
+                {section.fixture_sha256 && <p>Fixture SHA-256 <code data-fixture>{section.fixture_sha256}</code></p>}
+            </div>
+        </section>
+    ))}
+</div>
+<style>
+    .preview {
+        overflow-wrap: anywhere;
+        font-variant-numeric: tabular-nums;
+    }
+    .download {
+        background: var(--sl-color-bg-nav);
+        border-left: 2px solid var(--sl-color-accent);
+        padding: 0.9rem 1rem;
+    }
+    .download a {
+        font-weight: 600;
+    }
+    .download > span {
+        display: block;
+        margin-top: 0.35rem;
+        color: var(--sl-color-gray-2);
+        font-size: 0.875rem;
+    }
+    .preview code {
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font-size: 0.8rem;
+        white-space: normal;
+    }
+    nav, .scope {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.2rem;
+        font-size: 0.9rem;
+    }
+    nav a {
+        margin: 0;
+    }
+    .preview section {
+        margin-top: 2.5rem;
+    }
+    h3 {
+        scroll-margin-top: calc(var(--sl-nav-height) + 2rem);
+    }
+    .preview .scope {
+        color: var(--sl-color-gray-2);
+        margin-top: 0.4rem;
+    }
+    .preview table {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+    }
+    .preview th[scope="row"] {
+        font-weight: 400;
+        background: transparent;
+    }
+    .preview th:last-child, .preview td {
+        width: 36%;
+        text-align: right;
+    }
+    .preview td [data-number] {
+        font-weight: 600;
+    }
+    tr[data-value="null"] td [data-unit] {
+        display: none;
+    }
+    .preview td [data-unit] {
+        font-size: 0.875rem;
+        color: var(--sl-color-gray-2);
+    }
+    .preview tr:last-child th[scope="row"] {
+        border-bottom: none;
+    }
+    .digests {
+        padding-top: 0.6rem;
+        border-top: 1px solid var(--sl-color-hairline);
+        color: var(--sl-color-gray-2);
+        font-size: 0.8rem;
+    }
+    .digests p {
+        margin: 0;
+    }
+    .digests code {
+        user-select: all;
+    }
+    @media (max-width: 36rem) {
+        .preview th, .preview td {
+            font-size: 0.9rem;
+            padding: 0.5rem;
+        }
+        .preview td [data-unit] {
+            display: block;
+        }
+    }
+</style>
