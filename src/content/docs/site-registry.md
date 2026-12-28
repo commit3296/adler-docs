@@ -41,6 +41,8 @@ exactly. Counts describe entries, which can share a domain. They do not
 measure availability or accuracy. See the [quality report](/quality/) for
 metadata gaps and synthetic results across releases.
 
+For the v0.19.0 candidate, see [changes to default visibility and custom registry validation](/upgrade-019/#custom-registries).
+
 ## Detection signals
 
 Each site is probed with *multi-signal detection*: the HTTP status, body

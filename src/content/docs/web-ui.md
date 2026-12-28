@@ -206,6 +206,8 @@ no egress matched at all.
 
 ## JSON API
 
+For the v0.19.0 candidate, see [terminal events and capacity limits](/upgrade-019/#web-clients).
+
 The server exposes a small JSON API at `/api/*` — useful if you want to
 drive Adler from a different frontend or a script:
 

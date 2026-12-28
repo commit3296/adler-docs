@@ -31,6 +31,8 @@ Use reports when a scan result is leaving the terminal: handoff notes,
 ticket attachments, agent summaries, audit trails, or downstream tools
 that need stable JSON instead of CLI text.
 
+The v0.19.0 candidate changes [which scans contribute to a report](/upgrade-019/#saved-history-and-reports).
+
 ## Prerequisite: a finished scan id
 
 Reports read persisted scans from the scan history directory. By

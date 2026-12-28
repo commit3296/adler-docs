@@ -15,6 +15,8 @@ To install or update to this exact version from crates.io, run
 `cargo install --locked adler-cli --version 0.18.0`. Check the result with
 `adler --version`.
 
+Testing a candidate build? Read [Preparing for v0.19.0](/upgrade-019/) before sharing a history directory or cache.
+
 ## From `cargo binstall` (recommended)
 
 Pre-built binary from the GitHub release — instant, no compile:
