@@ -6,14 +6,16 @@ description: cargo binstall, cargo install, build from source.
 <p class="audience-badge audience-operator">For operators · running scans</p>
 <span class="type-chip type-howto">How-to</span>
 
-## Install v0.18.0
+## Install v0.19.0
 
 Download the archive for your platform from the
-[GitHub release](https://github.com/commit3296/adler/releases/tag/v0.18.0)
+[GitHub release](https://github.com/commit3296/adler/releases/tag/v0.19.0)
 or [build from the tagged source](#from-the-repository).
 To install or update to this exact version from crates.io, run
-`cargo install --locked adler-cli --version 0.18.0`. Check the result with
+`cargo install --locked adler-cli --version 0.19.0`. Check the result with
 `adler --version`.
+
+Read [Upgrading to v0.19.0](/upgrade-019/) before sharing a history directory or cache.
 
 ## From `cargo binstall` (recommended)
 
@@ -55,7 +57,7 @@ The feature pulls in BoringSSL and needs `cmake`, a C++ compiler, and
 ## From the repository
 
 ```bash
-git clone --branch v0.18.0 https://github.com/commit3296/adler.git
+git clone --branch v0.19.0 https://github.com/commit3296/adler.git
 cd adler
 # Use Node.js 24 to build the embedded Web UI.
 (cd adler-server/web && npm ci && npm run build)
@@ -96,10 +98,10 @@ opt-in feature flags). Include the multi-line output verbatim in bug
 reports so the maintainer doesn't have to ask which build you have:
 
 ```text
-adler 0.18.0
-commit:   45d0979c0a7f
+adler 0.19.0
+commit:   87049b581c63
 target:   x86_64-unknown-linux-gnu
-features: <default>
+features: impersonate
 ```
 
 `-V` keeps the one-line form for scripts.
@@ -137,7 +139,7 @@ workflow's OIDC token, exchanged for a short-lived certificate bound
 to `release.yml@<release-tag>`. Verification recipe:
 
 ```bash
-TAG=v0.18.0                                  # or whichever release
+TAG=v0.19.0                                  # or whichever release
 ARCHIVE=adler-x86_64-unknown-linux-gnu.tar.gz
 
 # Pull the archive + signature + certificate from the release.

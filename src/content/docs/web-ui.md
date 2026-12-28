@@ -74,7 +74,7 @@ source metadata when present.
   <figcaption>Expanded result row showing confidence reasons, signal evidence, profile evidence, and case-file exports.</figcaption>
 </figure>
 
-In v0.18.0, use **Tab** to focus a site name.
+In v0.19.0, use **Tab** to focus a site name.
 Press **Enter** or **Space** to show or hide its evidence. Tab to a tag
 and press either key to add that filter without changing the open row.
 
@@ -86,11 +86,11 @@ Reopen a saved scan via `#/scan/<id>`. Exported reports are separate files
 and remain where you saved them.
 
 In v0.17.0, use a separate `XDG_CACHE_HOME` for temporary Web and MCP sessions.
-Adler v0.18.0 also accepts `--scans-dir` for both. Specify the
+Adler v0.19.0 also accepts `--scans-dir` for both. Specify the
 same directory on each process only if they should share history. Changing
 the directory leaves existing files in place.
 
-Adler v0.18.0 saves the original filter context with each
+Adler v0.19.0 saves the original filter context with each
 completed scan. JSON and HTML reports use that context to count disabled
 sites even if the catalog changes before you reopen the scan.
 
@@ -169,7 +169,7 @@ and opens one against the successor. Refilter requires a *running*
 scan: finished scans return 400 `scan_finished` — for those, just
 start a fresh scan instead.
 
-In v0.18.0, the successor's final totals and saved
+In v0.19.0, the successor's final totals and saved
 history include both the carried results and the new results. This fix
 cannot recover rows missing from files saved by older versions.
 
@@ -206,6 +206,8 @@ no egress matched at all.
 
 ## JSON API
 
+For v0.19.0, see [terminal events and capacity limits](/upgrade-019/#web-clients).
+
 The server exposes a small JSON API at `/api/*` — useful if you want to
 drive Adler from a different frontend or a script:
 
@@ -216,14 +218,15 @@ drive Adler from a different frontend or a script:
 | `GET`  | `/api/access` | Read-only access-engine view (no secrets). |
 | `GET`  | `/api/scans` | Recent scans (in-memory + persisted). |
 | `POST` | `/api/scan` | Start a scan; returns a `scan_id`. |
-| `GET`  | `/api/scan/:id` | Final aggregate (or 202 in-progress / 404). |
+| `GET`  | `/api/scan/:id` | Scan status and available results, including cancellation. |
 | `GET`  | `/api/scan/:id/stream` | Server-Sent Events stream of outcomes. |
 | `GET`  | `/api/scan/:id/report?format=json\|markdown\|html` | Case-level investigation report for a finished scan. |
 | `POST` | `/api/scan/:id/retry` | Re-probe a single site. |
 | `POST` | `/api/scan/:id/refilter` | Cancel running scan, replace with successor under a new filter (since v0.11.5). |
 
-SSE consumers should subscribe to the `/stream` endpoint and treat each
-event as one outcome.
+On `/stream`, process individual outcomes until the terminal `done` or
+`cancelled` event. Close the stream on either event. HTTP 429 with
+`scan_capacity` means the server is already at its active scan limit.
 
 Finished `GET /api/scan/:id` responses include `identity_clusters` when
 structured profile evidence supports a deterministic cluster. Running
