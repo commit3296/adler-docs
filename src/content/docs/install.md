@@ -99,7 +99,7 @@ reports so the maintainer doesn't have to ask which build you have:
 
 ```text
 adler 0.20.0
-commit:   87049b581c63
+commit:   72f9beee36b4
 target:   x86_64-unknown-linux-gnu
 features: impersonate
 ```
