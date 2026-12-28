@@ -9,7 +9,7 @@ description: cargo binstall, cargo install, build from source.
 ## Install v0.20.0
 
 Download the archive for your platform from the
-[GitHub release](https://github.com/commit3296/adler/releases/latest)
+[GitHub release](https://github.com/commit3296/adler/releases/tag/v0.20.0)
 or [build from the tagged source](#from-the-repository).
 To install or update to this exact version from crates.io, run
 `cargo install --locked adler-cli --version 0.20.0`. Check the result with
