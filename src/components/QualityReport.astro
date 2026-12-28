@@ -20,17 +20,17 @@ interface Section {
     fixture_sha256?: string;
 }
 
-const file = "/quality/v0.21.0-preview.json";
+const file = "/quality/v0.21.0.json";
 const text = readFileSync(join(process.cwd(), "public", file), "utf8");
 const report = JSON.parse(text);
 const order = ["registry", "validation", "regressions", "outcomes", "runtime"];
 const validHash = (hash: string) => /^[a-f0-9]{64}$/.test(hash);
 const nonblank = (s: string) => typeof s === "string" && s.trim() !== "";
-if (report.schema_version !== 1 || report.tag !== "v0.21.0" || report.status !== "preview"
+if (report.schema_version !== 1 || report.tag !== "v0.21.0" || report.status !== "release"
     || !/^[a-f0-9]{40}$/.test(report.revision)
     || Object.keys(report.sections).length !== order.length
     || text !== JSON.stringify(report, null, 2) + "\n") {
-    throw new Error("Invalid quality preview");
+    throw new Error("Invalid quality report");
 }
 
 // The generator hashes compact UTF-8 JSON in insertion order.
@@ -57,17 +57,17 @@ const sections = order.map((key) => {
 ---
 <div class="preview">
     <div class="download">
-        <a href={file} download>Download the {report.tag} preview JSON</a>
+        <a href={file} download>Download the {report.tag} release JSON</a>
         <span>Source revision <code data-revision>{report.revision}</code></span>
     </div>
-    <nav aria-label="Preview sections">
+    <nav aria-label="Report sections">
         {sections.map(({ key, section }) => <a href={`#preview-${key}`}>{section.title}</a>)}
     </nav>
     {sections.map(({ key, section, rows }) => (
         <section data-section={key} aria-labelledby={`preview-${key}`}>
             <h3 id={`preview-${key}`}>{section.title}</h3>
             <p class="scope">
-                <span><span data-tag>{section.tag}</span> preview</span>
+                <span><span data-tag>{section.tag}</span> release</span>
                 <span>Denominator <strong data-denominator>{section.denominator}</strong> <span data-unit>{section.unit}</span></span>
             </p>
             <table aria-labelledby={`preview-${key}`}>

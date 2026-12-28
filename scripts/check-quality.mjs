@@ -24,7 +24,7 @@ function download(file, hash) {
     assert.equal(sha(bytes), hash, file);
     return JSON.parse(bytes);
 }
-const report = download("v0.21.0-preview.json", "7d0d73f11b4f1b95f2c67f2e15ce40e24e25c932db9c286b9832cca98f125892");
+const report = download("v0.21.0.json", "cb6f17012551d76268644f6ab0589bf7e28d8053ca7b5d18ffaedc953e10db0d");
 const archive = [
     download("v0.18.0-cases.json", "6ab7e61c4183fb71cac0821b36a4d1859866947e8caa77d2f213d6fc3ec77404"),
     download("v0.19.0.json", "3739aaaa71b36630e31eb58a0dfa34b1b3270550f6a82278b09b1e82c692fd1a"),
@@ -84,7 +84,7 @@ for (const href of links) {
         assert.equal(find(target, n => attr(n, "id") === decodeURIComponent(url.hash.slice(1))).length, 1, href);
     }
 }
-for (const name of ["v0.21.0-preview", "v0.20.0", "v0.19.0", "v0.18.0-cases"]) {
+for (const name of ["v0.21.0", "v0.20.0", "v0.19.0", "v0.18.0-cases"]) {
     assert.ok(links.has("/quality/" + name + ".json"), name);
 }
-console.log("Quality checks passed for", count, "preview metrics and", historical, "historical values.");
+console.log("Quality checks passed for", count, "release metrics and", historical, "historical values.");

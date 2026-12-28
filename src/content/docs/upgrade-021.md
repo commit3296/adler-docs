@@ -1,12 +1,10 @@
 ---
-title: Testing v0.21.0-rc.1
-description: Compare the Adler release candidate with v0.20.0 using a private copy of saved history. Check uncertainty, execution totals, scores and replay before rolling back.
+title: Upgrading to v0.21.0
+description: Compare Adler v0.21.0 with v0.20.0 using a private copy of saved history. Check uncertainty, execution totals, scores and replay before rolling back.
 ---
 
-**v0.21.0-rc.1 is a release candidate.** The [stable installation guide](/install/)
-still covers v0.20.0. If you have a candidate build, keep it separate from
-your stable executable. Check the version, commit, target and features with
-`--version` before testing.
+Keep a copy of the v0.20.0 executable before [installing v0.21.0](/install/).
+Check the version, commit, target and features with `--version` before comparing reports.
 
 ## Compare saved reports
 
@@ -15,22 +13,22 @@ reports or manifests you need to preserve. Work in a new private directory.
 Use a disposable copy of your scan directory named `history` and keep exports
 outside it. Reading the JSON does not require a conversion.
 
-In this POSIX shell example, `STABLE` and `RC` hold the paths to the two
-executables. Set `SCAN_ID` to an existing scan filename without the
+In this POSIX shell example, `OLD` and `NEW` hold the paths to the v0.20.0 and
+v0.21.0 executables respectively. Set `SCAN_ID` to an existing scan filename without the
 `.json` extension. The commands read local history only.
 
 ```sh
 set -eu
 umask 077
-"$STABLE" --version
-"$RC" --version
-"$STABLE" --scans-dir history --report-scan "$SCAN_ID" \
-  --report-format json --report-manifest stable-inputs.json > stable.json
-"$RC" --scans-dir history --report-scan "$SCAN_ID" \
-  --report-format json --report-manifest rc-inputs.json > candidate.json
-"$RC" --scans-dir history --replay-manifest rc-inputs.json \
+"$OLD" --version
+"$NEW" --version
+"$OLD" --scans-dir history --report-scan "$SCAN_ID" \
+  --report-format json --report-manifest old-inputs.json > old.json
+"$NEW" --scans-dir history --report-scan "$SCAN_ID" \
+  --report-format json --report-manifest new-inputs.json > new.json
+"$NEW" --scans-dir history --replay-manifest new-inputs.json \
   --report-format json > replay.json
-cmp candidate.json replay.json
+cmp new.json replay.json
 ```
 
 The last comparison should be silent. Stop if it fails. Each version
@@ -66,24 +64,23 @@ Keep `excluded` outside the sum. It can be null when the original catalog
 size is unknown. A cancelled or missing site has no verdict. If the Web
 stream reports `history_unavailable`, scoring omitted historical context.
 
-## Limits of this candidate
+## Limits of the evidence
 
-The [quality preview](/quality/#v0210-preview) describes an earlier
-development revision. Its synthetic checks do not establish live accuracy,
+The [quality report](/quality/) covers v0.21.0. Its synthetic checks do not establish live accuracy,
 availability or account ownership. Policy reviews do not supply validation
 dates. Shared-host history measurements include connection timeouts.
 Performance targets remain open pending dedicated-host testing.
 
 ## Roll back to v0.20.0
 
-Export any in-memory work, stop candidate writers and retain the test
-directory separately. Restore the stable executable and original backup
-together. Use the unchanged stable inputs with the original manifest.
+Export any in-memory work, stop all writers and retain the test
+directory separately. Restore the v0.20.0 executable and original backup
+together. Use the original v0.20.0 inputs with the original manifest.
 
 ```sh
-"$STABLE" --scans-dir history --replay-manifest stable-inputs.json \
+"$OLD" --scans-dir history --replay-manifest old-inputs.json \
   --report-format json > restored.json
-cmp stable.json restored.json
+cmp old.json restored.json
 ```
 
 Use a fresh copy of the original history for this check if you made edits

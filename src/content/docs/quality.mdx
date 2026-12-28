@@ -1,30 +1,30 @@
 ---
 title: Quality report
-description: Review the v0.21.0 preview for registry coverage, rule validation, synthetic outcomes and local performance. Download the evidence and earlier reports.
+description: Review the v0.21.0 report for registry coverage, rule validation, synthetic outcomes and local performance. Download the evidence and earlier reports.
 ---
 
 import QualityTable from '../../components/QualityTable.astro';
-import QualityPreview from '../../components/QualityPreview.astro';
+import QualityReport from '../../components/QualityReport.astro';
 
-## v0.21.0 preview
+## v0.21.0 report
 
 **What changed?** When a saved record contains conflicting observations
-for the same site, the preview preserves uncertainty. A missing reply
+for the same site, Adler preserves uncertainty. A missing reply
 cannot establish that an account disappeared. Live availability and
 real-world accuracy remain unknown.
 
-The release tag is pending. This preview identifies the source revision
+The [v0.21.0 release](https://github.com/commit3296/adler/releases/tag/v0.21.0) identifies the source revision
 used for the checks. The tables below come from the downloadable JSON.
 Each section names its denominator and includes a SHA-256 receipt for
 its contents. Compare results only when fixture hashes match. Keep
 catalog entries, regression scenarios and labelled observations separate.
 
-For a candidate build, follow the [v0.21.0-rc.1 migration rehearsal](/upgrade-021/)
+Follow the [v0.21.0 upgrade guide](/upgrade-021/)
 to compare saved reports and test rollback.
 
-<QualityPreview />
+<QualityReport />
 
-## Reading older reports in the preview
+## Reading older reports in v0.21.0
 
 **Uncertainty.** A check with no decisive signal previously returned
 `uncertain` without a reason. The verdict stays `uncertain` and now
@@ -37,15 +37,15 @@ drawing a conclusion. See [how to read verdicts](/honest-verdicts/).
 **Scores.** Model 3 counts repeated signal descriptions once after
 normalizing case and whitespace. In a test that repeated a signal with
 different capitalization, the score went from 75 (high) under model 2 to
-70 (medium) under model 3. For files with a saved model 2 score, the
-preview keeps the old points in `legacy_score` and the model number in
+70 (medium) under model 3. For files with a saved model 2 score, Adler
+keeps the old points in `legacy_score` and the model number in
 `legacy_model_version`. A score describes evidence for a verdict.
 Account ownership remains unknown.
 
 To reproduce an older interpretation, use the original release and
 unchanged input files. A new report can interpret the same saved rows
 differently. The historical vote tests below use a different fixture
-from the preview’s labelled evaluation.
+from the v0.21.0 labelled evaluation.
 
 ## Released versions
 
