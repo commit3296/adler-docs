@@ -1,9 +1,50 @@
 ---
-title: Registry quality
-description: Compare Adler v0.18.0 through v0.20.0 using registry metadata and 12 synthetic verdicts. Download the current and historical reports.
+title: Quality report
+description: Review the v0.21.0 preview for registry coverage, rule validation, synthetic outcomes and local performance. Download the evidence and earlier reports.
 ---
 
 import QualityTable from '../../components/QualityTable.astro';
+import QualityPreview from '../../components/QualityPreview.astro';
+
+## v0.21.0 preview
+
+**What changed?** When a saved record contains conflicting observations
+for the same site, the preview preserves uncertainty. A missing reply
+cannot establish that an account disappeared. Live availability and
+real-world accuracy remain unknown.
+
+The release tag is pending. This preview identifies the source revision
+used for the checks. The tables below come from the downloadable JSON.
+Each section names its denominator and includes a SHA-256 receipt for
+its contents. Compare results only when fixture hashes match. Keep
+catalog entries, regression scenarios and labelled observations separate.
+
+<QualityPreview />
+
+## Reading older reports in the preview
+
+**Uncertainty.** A check with no decisive signal previously returned
+`uncertain` without a reason. The verdict stays `uncertain` and now
+carries the reason `inconclusive_evidence`.
+An old negative row carrying `deadline` becomes `uncertain` with
+`invalid_saved_outcome`. The original file stays unchanged. If no row
+arrived, check `execution.unreturned` or `execution.cancelled` before
+drawing a conclusion. See [how to read verdicts](/honest-verdicts/).
+
+**Scores.** Model 3 counts repeated signal descriptions once after
+normalizing case and whitespace. In a test that repeated a signal with
+different capitalization, the score went from 75 (high) under model 2 to
+70 (medium) under model 3. For files with a saved model 2 score, the
+preview keeps the old points in `legacy_score` and the model number in
+`legacy_model_version`. A score describes evidence for a verdict.
+Account ownership remains unknown.
+
+To reproduce an older interpretation, use the original release and
+unchanged input files. A new report can interpret the same saved rows
+differently. The historical vote tests below use a different fixture
+from the preview’s labelled evaluation.
+
+## Released versions
 
 **28 December 2026** · Published by the Adler project
 
@@ -18,7 +59,7 @@ Both releases have 2,246 enabled entries. All 12 synthetic cases produced
 the same verdicts in both versions. These checks use local files and
 artificial inputs. Live availability and real-world accuracy remain unknown.
 
-## Registry metadata
+### Registry metadata
 
 The audit reads both bundled files before merging or filtering them. This
 explains why the table includes more than the [2,205 entries listed by
@@ -36,11 +77,12 @@ unattributed at entry level. A file's overall lineage cannot identify
 the origin of every record.
 
 **Freshness.** All three releases lack confirmed validation dates.
-A positive example may be stale. We count `blue` separately because it
-can be a placeholder, but its presence alone cannot establish an error.
+A positive example may be stale. The audit counts records with only the
+shared placeholder example separately. Its presence alone cannot establish
+an error.
 The audit date describes when we read the files.
 
-## Synthetic verdicts
+### Synthetic verdicts
 
 We assigned six fictional cases to each class, present and absent. The
 Rust aggregator received artificial signals, including deliberate
