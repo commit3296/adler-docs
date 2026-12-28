@@ -17,6 +17,8 @@ To install or update to this exact version from crates.io, run
 
 Read [Upgrading to v0.19.0](/upgrade-019/) before sharing a history directory or cache.
 
+Testing a candidate build? See the [v0.20 release notes and migration preview](/upgrade-020/).
+
 ## From `cargo binstall` (recommended)
 
 Pre-built binary from the GitHub release — instant, no compile:
