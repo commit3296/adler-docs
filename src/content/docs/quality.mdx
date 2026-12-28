@@ -1,23 +1,23 @@
 ---
 title: Registry quality
-description: Compare Adler v0.16.0, v0.17.0 and v0.18.0 by source attribution, missing metadata, disabled entries and synthetic verdicts. Download all three audit reports.
+description: Compare Adler v0.18.0 and v0.19.0 using registry metadata and 12 synthetic verdicts. Download the current and historical reports.
 ---
 
 import QualityTable from '../../components/QualityTable.astro';
 
-**27 December 2026** · Published by the Adler project
+**28 December 2026** · Published by the Adler project
 
-Adler v0.18.0 ships the same registry files as v0.17.0. Both mark one
-additional duplicate as disabled compared with v0.16.0. All three releases
-produced identical verdict counts on the same synthetic cases. We did
-not contact live sites, so current availability and real-world accuracy
-remain unknown.
+Adler v0.19.0 lists 2,205 entries by default, down from 2,213 in v0.18.0.
+Eight more entries inherit restrictions when the registry files overlap.
+Both releases have 2,246 enabled entries. All 12 synthetic cases produced
+the same verdicts in both versions. These checks use local files and
+artificial inputs. Live availability and real-world accuracy remain unknown.
 
 ## Registry metadata
 
 The audit reads both bundled files before merging or filtering them. This
-explains why the table includes more than the [2,213 entries listed by
-default in v0.18.0](/site-registry/#how-many-entries-are-listed-by-default).
+explains why the table includes more than the [2,205 entries listed by
+default in v0.19.0](/site-registry/#how-many-entries-are-listed-by-default).
 
 <QualityTable section="metadata" />
 
@@ -25,12 +25,12 @@ Rows overlap. For example, entries without tags also lack a source tag.
 The 61 disabled duplicates are separate from overlaps the loader removes
 when it combines the files.
 
-**Attribution.** Of the 2,575 input entries in v0.18.0, 1,540 carry a Maigret
+**Attribution.** Of the 2,575 input entries in v0.19.0, 1,540 carry a Maigret
 source tag and 675 carry a WhatsMyName tag. We leave the remaining 360
 unattributed at entry level. A file's overall lineage cannot identify
 the origin of every record.
 
-**Freshness.** None of the three releases stores a verification date per entry.
+**Freshness.** Neither release stores a verification date per entry.
 A positive example may be stale. We count `blue` separately because it
 can be a placeholder, but its presence alone cannot establish an error.
 The audit date describes when we read the files.
@@ -51,15 +51,19 @@ They cannot predict the chance that a real result is correct.
 
 ## How to verify the comparison
 
-Download the snapshots for [v0.16.0](/quality/v0.16.0.json),
-[v0.17.0](/quality/v0.17.0.json) and [v0.18.0](/quality/v0.18.0.json). Each JSON file includes the
-release commit, hashes of both input files, the audit and test code hashes,
-per-file counts and the six synthetic outcomes.
+Download the [v0.18.0 comparison baseline](/quality/v0.18.0-cases.json)
+and [v0.19.0 report](/quality/v0.19.0.json). Each records the release commit,
+input hashes, measurement code hashes, metadata and individual verdicts.
+The [reproduction instructions](https://github.com/commit3296/adler/tree/v0.19.0/bench/registry-quality)
+explain how to rebuild the reports from the tagged sources.
 
-The [reproduction instructions](https://github.com/commit3296/adler/tree/main/bench/registry-quality)
-explain how to run the same test module against each release with its locked
-dependencies. The comparison rejects changes in the test module hash or
-either class size. Adler v0.18.0 also checks the audit hash
-and reconciles metadata totals with both input files.
-It flags an increase in either error count or either
-uncertain count. Metadata changes appear separately for review.
+We reran v0.18.0 with the same test module as v0.19.0 to compare
+individual cases. Its six totals agree with the original v0.18.0 report.
+Checking each verdict also catches changes that cancel out in the totals.
+
+### Historical reports
+
+The original [v0.16.0](/quality/v0.16.0.json),
+[v0.17.0](/quality/v0.17.0.json) and [v0.18.0](/quality/v0.18.0.json)
+reports use an earlier module that recorded only aggregate outcomes.
+Keep those reports separate from the case-level comparison above.

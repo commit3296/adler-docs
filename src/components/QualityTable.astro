@@ -30,8 +30,8 @@ const rows = {
 };
 
 // Render the same JSON files that readers can download.
-const reports = ["v0.16.0", "v0.17.0", "v0.18.0"].map((version) => {
-    const path = join(process.cwd(), "public", "quality", version + ".json");
+const reports = ["v0.18.0", "v0.19.0"].map((version) => {
+    const path = join(process.cwd(), "public", "quality", version === "v0.18.0" ? "v0.18.0-cases.json" : version + ".json");
     const report = JSON.parse(readFileSync(path, "utf8"));
     if (report.version !== version || !report.suite_sha256 || !report.metadata_script_sha256) {
         throw new Error("Invalid quality snapshot " + version);

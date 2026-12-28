@@ -34,7 +34,7 @@ with the result when exporting or summarizing a report.
 ## Where this principle lives in the code
 
 See `MatchKind` and `UncertainReason` in the
-[adler-core API](https://docs.rs/adler-core/0.18.0/adler_core/).
+[adler-core API](https://docs.rs/adler-core/0.19.0/adler_core/).
 For more context, read about [registry rules](/site-registry/),
 [evidence in saved reports](/investigation-reports/) and
 [comparing results across tools](/faq/#why-does-adler-report-fewer-found-accounts-than-sherlock-or-maigret).

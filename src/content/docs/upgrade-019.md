@@ -1,12 +1,12 @@
 ---
-title: Preparing for v0.19.0
-description: Preview the migration from Adler v0.18.0. Check saved history, Web and MCP clients, shared caches and custom registry files.
+title: Upgrading to v0.19.0
+description: Upgrade from Adler v0.18.0. Check saved history, Web and MCP clients, shared caches and custom registry files.
 ---
 
-**Release candidate preview.** The [installation guide](/install/) covers
-stable v0.18.0. This page describes changes under review for v0.19.0.
+Use the [installation guide](/install/) to install v0.19.0. Review these
+changes before sharing files between versions.
 
-Existing schema 5 scans need no conversion. Before testing a candidate,
+Existing schema 5 scans need no conversion. Before upgrading,
 back up the history directory and use a separate copy for testing. Keep
 the original filenames. If you need an exact record of an earlier
 [report](/investigation-reports/), save the export as well.
@@ -72,8 +72,8 @@ gets an error on save. Reload the cache before collecting fresh results.
 
 ## Custom registries
 
-The [v0.18.0 default list](/site-registry/#how-many-entries-are-listed-by-default)
-contains 2,213 entries. The candidate lists **2,205** by default because
+The default list contained 2,213 entries in v0.18.0.
+[v0.19.0 lists 2,205](/site-registry/#how-many-entries-are-listed-by-default) because
 eight more entries inherit restrictions from overlapping records or
 aliases. Both versions have 2,246 enabled entries. These counts describe
 visibility. They do not measure live detection accuracy.

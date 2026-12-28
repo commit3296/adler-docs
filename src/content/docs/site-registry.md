@@ -9,7 +9,7 @@ description: Adler registry sources, enabled entries, detection signals, data li
 
 ## Lineage
 
-The default registry (`adler-core/data/sites.json`, 1,900 entries in v0.18.0) is
+The default registry (`adler-core/data/sites.json`, 1,900 entries in v0.19.0) is
 generated from MIT-licensed upstream data — the [Sherlock
 project](https://github.com/sherlock-project/sherlock) (base) plus the
 [Maigret project](https://github.com/soxoj/maigret) (engine-inherited
@@ -19,13 +19,13 @@ and `scripts/import_maigret.py`.
 A supplementary registry derived from
 [WhatsMyName](https://github.com/WebBreacher/WhatsMyName) ships in
 `adler-core/data/sites_wmn.json` and is **included by default**.
-It contains 675 entries in v0.18.0. The file is licensed CC BY-SA 4.0. If you
+It contains 675 entries in v0.19.0. The file is licensed CC BY-SA 4.0. If you
 redistribute Adler scan output and need an MIT-only data lineage, pass
 `--no-wmn` to drop the tranche.
 
 ## How many entries are listed by default?
 
-In v0.18.0, `adler --list-sites` lists **2,213 entries** with default settings.
+In v0.19.0, `adler --list-sites` lists **2,205 entries** with default settings.
 The two files overlap, so adding their lengths overstates coverage.
 
 | Stage | Change | Remaining entries |
@@ -34,14 +34,14 @@ The two files overlap, so adding their lengths overstates coverage.
 | Skip supplementary entries with a matching name | −213 | 2,362 |
 | Skip remaining enabled entries whose URL an enabled base entry already uses | −51 | 2,311 |
 | Exclude disabled entries from listings | −65 | 2,246 |
-| Apply the default filter for the `nsfw` tag | −33 | 2,213 |
+| Apply the default filter for the `nsfw` tag | −41 | 2,205 |
 
 The loader compares names without regard to case and compares URL templates
 exactly. Counts describe entries, which can share a domain. They do not
 measure availability or accuracy. See the [quality report](/quality/) for
 metadata gaps and synthetic results across releases.
 
-For the v0.19.0 candidate, see [changes to default visibility and custom registry validation](/upgrade-019/#custom-registries).
+For v0.19.0, see [changes to default visibility and custom registry validation](/upgrade-019/#custom-registries).
 
 ## Detection signals
 
@@ -95,12 +95,12 @@ in the repository.
 
 ## Detection rate
 
-In v0.18.0, 2,246 entries remain enabled after merging the registries.
-The default filter lists 2,213 of them. These counts describe
+In v0.19.0, 2,246 entries remain enabled after merging the registries.
+The default filter lists 2,205 of them. These counts describe
 the registry configuration. They cannot tell you how many sites will return
 a conclusive result or how often the result will be correct.
 
-The [registry health checks](https://github.com/commit3296/adler/blob/v0.18.0/docs/registry-health-baselines.md)
+The [registry health checks](https://github.com/commit3296/adler/blob/v0.19.0/docs/registry-health-baselines.md)
 use sample accounts. To interpret a test, check the date, sample size and
 number of uncertain outcomes before drawing conclusions about coverage.
 
