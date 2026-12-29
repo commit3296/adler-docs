@@ -1,31 +1,28 @@
 ---
 title: Quality report
-description: Review the v0.21.0 report for registry coverage, rule validation, synthetic outcomes and local performance. Download the evidence and earlier reports.
+description: Review the v0.22.0 catalog, evidence dates, coverage and paired offline decisions. Download the evidence and earlier reports.
 ---
 
 import QualityTable from '../../components/QualityTable.astro';
 import QualityReport from '../../components/QualityReport.astro';
 
-See the [v0.22.0 quality preview](/quality-preview/) for the paired offline
-comparison and [migration and rollback instructions](/upgrade-022/).
+## v0.22.0 report
 
-## v0.21.0 report
+The [release](https://github.com/commit3296/adler/releases/tag/v0.22.0) distinguishes
+listed entries, policy blocks and completed checks. The paired synthetic
+evaluation found no changes in decisions. Accuracy on public sites remains
+unknown. See [migration and rollback](/upgrade-022/) and the
+[archived preview](/quality-preview/).
 
-**What changed?** When a saved record contains conflicting observations
-for the same site, Adler preserves uncertainty. A missing reply
-cannot establish that an account disappeared. Live availability and
-real-world accuracy remain unknown.
-
-The [v0.21.0 release](https://github.com/commit3296/adler/releases/tag/v0.21.0) identifies the source revision
-used for the checks. The tables below come from the downloadable JSON.
-Each section names its denominator and includes a SHA-256 receipt for
-its contents. Compare results only when fixture hashes match. Keep
-catalog entries, regression scenarios and labelled observations separate.
-
-Follow the [v0.21.0 upgrade guide](/upgrade-021/)
-to compare saved reports and test rollback.
+The download identifies the release revision. Each section includes
+its denominator and a SHA-256 receipt. Compare only matching fixtures.
 
 <QualityReport />
+
+## v0.21.0 archive
+
+Download the [v0.21.0 report](/quality/v0.21.0.json) or read the
+[earlier upgrade guide](/upgrade-021/).
 
 ## Reading older reports in v0.21.0
 
@@ -52,7 +49,7 @@ from the v0.21.0 labelled evaluation.
 
 ## Released versions
 
-**28 December 2026** · Published by the Adler project
+**29 December 2026** · Published by the Adler project
 
 **v0.20.0** retains the 2,205 default entries from v0.19.0. All 12
 synthetic verdicts stayed the same, including four unresolved cases.
