@@ -1,10 +1,10 @@
 ---
-title: Testing the v0.22.0 preview
-description: Compare private reports from v0.21.0 and a preview build, count policy blocks once, recognize incomplete scans and restore the original reader.
+title: Upgrading to v0.22.0
+description: Compare private reports from v0.21.0 and v0.22.0, count policy blocks once, recognize incomplete scans and restore the original reader.
 ---
 
-Use a separate working copy for the [v0.22.0 preview](/quality-preview/).
-The [v0.21.0 release](/quality/) remains the rollback target.
+Use a separate working copy for [v0.22.0](/quality/). The [preview](/quality-preview/) remains available for comparison.
+The [v0.21.0 release](https://github.com/commit3296/adler/releases/tag/v0.21.0) remains the rollback target.
 
 ## Preserve the original state
 
@@ -18,7 +18,7 @@ The [v0.21.0 release](/quality/) remains the rollback target.
    Keep exports outside `history`.
 
 In this POSIX shell example, `OLD` and `NEW` point to the v0.21.0 and
-preview executables. Set `SCAN_ID` to a saved filename without its
+v0.22.0 executables. Set `SCAN_ID` to a saved filename without its
 `.json` extension. These commands read local history.
 
 ```sh
@@ -36,7 +36,7 @@ cmp new.json replay.json
 ```
 
 Stop on a mismatch. Each reader needs its own manifest and byte-identical
-inputs. The preview uses `saved_report_v6_points_v3_timeline_v2`.
+inputs. Adler v0.22.0 uses `saved_report_v6_points_v3_timeline_v2`.
 The saved file schema stays at 5. An older reader may miss the optional
 `interrupted` flag. Keep private reports, manifests and original files
 out of shared logs.
@@ -84,7 +84,7 @@ Redacted totals alone cannot establish completion.
 
 ## Roll back to v0.21.0
 
-Stop all writers again. Preserve preview writes and exports separately.
+Stop all writers again. Preserve v0.22.0 writes and exports separately.
 Restore the original executable and snapshot together. Verify the binary
 version and all saved digests against the pre-test record. In the same
 private working directory, point `history` at a clean copy of the restored

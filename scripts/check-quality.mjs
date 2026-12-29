@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "parse5";
+import stable from "./quality-release.json" with { type: "json" };
 import pin from "./quality-preview.json" with { type: "json" };
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
@@ -25,9 +26,15 @@ function download(file, hash) {
     assert.equal(sha(bytes), hash, file);
     return JSON.parse(bytes);
 }
-const report = download("v0.21.0.json", "cb6f17012551d76268644f6ab0589bf7e28d8053ca7b5d18ffaedc953e10db0d");
+const report = download("v0.22.0.json", stable.sha256);
+assert.equal(report.revision, stable.revision);
+assert.equal(report.tag, "v0.22.0");
+assert.equal(report.status, "release");
+assert.equal(report.schema_version, 2);
+download("v0.21.0.json", "cb6f17012551d76268644f6ab0589bf7e28d8053ca7b5d18ffaedc953e10db0d");
 const preview = download("v0.22.0-preview.json", pin.sha256);
 assert.equal(preview.schema_version, 2);
+assert.deepEqual(report.sections, preview.sections);
 assert.equal(preview.status, "preview");
 assert.equal(preview.tag, "v0.22.0");
 assert.equal(preview.revision, pin.revision);
@@ -52,7 +59,7 @@ function checkReport(page, report, filename) {
     assert.equal(field(page, "data-download"), `Download the ${report.tag} ${report.status} JSON`);
     assert.equal(attr(link, "href"), "/quality/" + filename);
     assert.ok(attr(link, "download") !== undefined);
-    if (report.status === "preview") {
+    if (report.schema_version === 2) {
         checkReceipt(report);
         assert.equal(field(page, "data-report-receipt"), report.receipt);
         assert.equal(field(page, "data-reviewed"), report.reviewed_at);
@@ -69,7 +76,7 @@ function checkReport(page, report, filename) {
         checkReceipt(data);
         assert.equal(field(section, "data-tag"), data.tag);
         assert.equal(field(section, "data-status"), report.status);
-        if (report.status === "preview") {
+        if (report.schema_version === 2) {
             assert.equal(data.suite, pin.suites[key]);
             assert.equal(field(section, "data-suite"), data.suite);
         }
@@ -95,7 +102,7 @@ function checkReport(page, report, filename) {
 const built = slug => parse(readFileSync(`dist/${slug}/index.html`, "utf8"));
 const page = built("quality");
 const previewPage = built("quality-preview");
-const count = checkReport(page, report, "v0.21.0.json");
+const count = checkReport(page, report, "v0.22.0.json");
 const previewCount = checkReport(previewPage, preview, "v0.22.0-preview.json");
 
 const tables = by(page, "data-historical");
@@ -133,7 +140,7 @@ function checkLinks(page, slug, required) {
 }
 checkLinks(page, "quality", [
     "/quality-preview/", "/upgrade-022/",
-    ...["v0.16.0", "v0.17.0", "v0.18.0", "v0.18.0-cases", "v0.19.0", "v0.20.0", "v0.21.0"]
+    ...["v0.16.0", "v0.17.0", "v0.18.0", "v0.18.0-cases", "v0.19.0", "v0.20.0", "v0.21.0", "v0.22.0"]
         .map(name => "/quality/" + name + ".json"),
 ]);
 checkLinks(previewPage, "quality-preview", [
