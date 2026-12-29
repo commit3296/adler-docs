@@ -8,7 +8,7 @@ description: Drive adler-core from your own Rust code — minimal worked example
 
 <aside class="tldr">
 
-- **Rust:** add `adler-core = "0.22"`, build a `Client`, call `executor::run` — minimal example below.
+- **Rust:** add `adler-core = "0.23"`, build a `Client`, call `executor::run` — minimal example below.
 - **Other languages:** shell out to `adler --format ndjson <username>` and parse one outcome per line. Python / Go / Node examples in [Driving Adler from other languages](#driving-adler-from-other-languages).
 - **Knobs you'll actually touch:** `Client::builder()` (timeout, retries, browser, escalation), `Registry::filter` (tags / regex), `Site::access` (egress / session policy).
 - **Telemetry:** every `CheckOutcome` carries `transport`, `escalations`, `evidence`, `profile_evidence`, and `confidence` — preserve them through your pipeline so consumers can explain why a result was trusted.
@@ -31,7 +31,7 @@ To pin the library to the release tag, use this dependency in `Cargo.toml`.
 
 ```toml
 [dependencies]
-adler-core = { git = "https://github.com/commit3296/adler.git", tag = "v0.22.0" }
+adler-core = { git = "https://github.com/commit3296/adler.git", tag = "v0.23.0" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -39,7 +39,7 @@ For a registry release, use the version requirement below.
 
 ```toml
 [dependencies]
-adler-core = "0.22"
+adler-core = "0.23"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -49,7 +49,7 @@ To opt into the TLS-fingerprint impersonation transport, enable the
 
 ```toml
 [dependencies]
-adler-core = { version = "0.22", features = ["impersonate"] }
+adler-core = { version = "0.23", features = ["impersonate"] }
 ```
 
 ## Minimal worked example
@@ -277,6 +277,7 @@ Pre-1.0 SemVer.
   `ClientChallenge` and `CloudfrontChallenge`, and on `ProtectionKind`
   for `ClientChallenge`.
 
+- **0.23.0** — update coverage readers and [replay compatibility](/upgrade-023/). Rust struct literals need the new fields listed in the [release notes](https://github.com/commit3296/adler/releases/tag/v0.23.0).
 - **0.22.0** — review [schema 6, saved inputs and rollback](/upgrade-022/).
 - **0.21.0** — review [new reason codes, execution counts and replay compatibility](/upgrade-021/).
 - **0.20.0** — review [saved revisions, point scores and Rust API changes](/upgrade-020/) before updating report consumers.

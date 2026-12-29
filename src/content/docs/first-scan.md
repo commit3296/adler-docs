@@ -43,7 +43,7 @@ You'll spend about 15 minutes. By the end, you'll have:
 
 ## Step 1 — Install
 
-For v0.22.0, follow the [release installation instructions](/install/#install-v0220).
+For v0.23.0, follow the [release installation instructions](/install/#install-v0230).
 For the latest version on crates.io, choose one of these commands.
 
 ```bash
@@ -64,7 +64,7 @@ Confirm:
 
 ```bash
 adler --version
-# adler 0.22.0
+# adler 0.23.0
 ```
 
 The [Install](/install/) page covers every flavour in more depth if
