@@ -132,3 +132,18 @@ every metric and historical table cell and resolves the page's local
 links. The build refuses incompatible historical fixtures and invalid
 section receipts. For a new report, review the source evidence before
 changing the pinned hash in `scripts/check-quality.mjs`.
+
+### Verify the v0.22.0 preview
+
+The [preview page](src/content/docs/quality-preview.mdx) reads only
+`public/quality/v0.22.0-preview.json`. Copy the reviewed aggregate from
+the Adler repository byte for byte. Pin its SHA-256, evidence revision,
+review date, generator and suites in `scripts/quality-preview.json`.
+Keep the preview label until a stable tag and a separate release download
+are available.
+
+Run the same build and quality check above. The checker verifies the
+release and preview receipts, all archived download hashes, the rendered
+labels, values, units, revisions and limitations, and local links on both
+report pages and the [migration guide](src/content/docs/upgrade-022.md).
+The guide includes a rollback procedure for users of the preview.

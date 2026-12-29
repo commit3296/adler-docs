@@ -1,0 +1,31 @@
+---
+title: v0.22.0 quality preview
+description: Compare paired offline decisions with v0.21.0, inspect catalog review and validation gaps, and distinguish listed entries from completed checks.
+---
+
+import QualityReport from '../../components/QualityReport.astro';
+
+**Preview only.** The [v0.21.0 report](/quality/) covers the released
+version. See [testing and rollback](/upgrade-022/) before trying the
+preview on a private copy of your history.
+
+## What changed?
+
+Both builds made the same decisions on the paired synthetic inputs.
+The preview protects against ambiguous saved data and distinguishes
+missing results from completed checks. A gain in real-world accuracy
+remains unproven.
+
+A local review can trace a rule to an import without validating its
+behavior today. A listed entry may still be blocked. Read the
+[coverage example](/upgrade-022/#count-a-blocked-entry-once) and
+[incomplete report](/upgrade-022/#recognize-an-incomplete-report) to
+see how the counts relate.
+
+## Download and inspect the evidence
+
+Each section gives the population used for its counts. Some rows overlap.
+Keep synthetic observations separate from saved variants and historical
+controls. Unknown values have no measurement and appear as `null` in JSON.
+
+<QualityReport preview />

@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "parse5";
+import pin from "./quality-preview.json" with { type: "json" };
 
 const sha = bytes => createHash("sha256").update(bytes).digest("hex");
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
@@ -25,43 +26,86 @@ function download(file, hash) {
     return JSON.parse(bytes);
 }
 const report = download("v0.21.0.json", "cb6f17012551d76268644f6ab0589bf7e28d8053ca7b5d18ffaedc953e10db0d");
+const preview = download("v0.22.0-preview.json", pin.sha256);
+assert.equal(preview.schema_version, 2);
+assert.equal(preview.status, "preview");
+assert.equal(preview.tag, "v0.22.0");
+assert.equal(preview.revision, pin.revision);
+assert.equal(preview.reviewed_at, pin.reviewed_at);
+assert.equal(preview.generator, pin.generator);
+assert.deepEqual(Object.keys(preview.sections), Object.keys(pin.suites));
+download("v0.16.0.json", "1cbb0558649f71bf7308ac78e308dc1817be01b50a223ef047fcab65278c2b8d");
+download("v0.17.0.json", "52b95b6f485337def3a66d905389ddc1648e89cef1d800e6e22c939f1307ed70");
+download("v0.18.0.json", "dd7a0a446d2e248fd418ad37b073810eac9dd9823e10d1437908381753afa57d");
+download("v0.21.0-preview.json", "7d0d73f11b4f1b95f2c67f2e15ce40e24e25c932db9c286b9832cca98f125892");
 const archive = [
     download("v0.18.0-cases.json", "6ab7e61c4183fb71cac0821b36a4d1859866947e8caa77d2f213d6fc3ec77404"),
     download("v0.19.0.json", "3739aaaa71b36630e31eb58a0dfa34b1b3270550f6a82278b09b1e82c692fd1a"),
     download("v0.20.0.json", "f908b4da3ec30513cecf9a4ab1c58252a0e8a771ec4fc437a20ec841d9da1af8"),
 ];
-const page = parse(readFileSync("dist/quality/index.html", "utf8"));
-assert.equal(field(page, "data-revision"), report.revision);
-const sections = by(page, "data-section");
-assert.deepEqual(sections.map(n => attr(n, "data-section")), Object.keys(report.sections));
-let count = 0;
-for (const section of sections) {
-    const key = attr(section, "data-section");
-    const data = report.sections[key];
-    assert.equal(text(tags(section, "h3")[0]), data.title);
-    assert.equal(field(section, "data-tag"), data.tag);
-    assert.equal(field(section, "data-denominator"), String(data.denominator));
-    assert.equal(text(by(section, "data-unit")[0]), data.unit);
-    assert.equal(field(section, "data-receipt"), data.receipt);
-    if (data.fixture_sha256) assert.equal(field(section, "data-fixture"), data.fixture_sha256);
-    assert.deepEqual(tags(section, "li").map(text), data.notes);
-    const rows = by(section, "data-metric");
-    assert.deepEqual(rows.map(n => attr(n, "data-metric")), Object.keys(data.metrics));
-    for (const row of rows) {
-        const metric = data.metrics[attr(row, "data-metric")];
-        assert.equal(text(tags(row, "th")[0]), metric.label);
-        assert.equal(field(row, "data-number"), String(metric.value ?? "Unknown"));
-        assert.equal(field(row, "data-unit"), metric.unit);
-        assert.equal(attr(row, "data-value"), String(metric.value));
-        count++;
-    }
+function checkReceipt({ receipt, ...body }) {
+    assert.equal(sha(JSON.stringify(body)), receipt);
 }
+
+function checkReport(page, report, filename) {
+    const [link] = by(page, "data-download");
+    assert.equal(field(page, "data-download"), `Download the ${report.tag} ${report.status} JSON`);
+    assert.equal(attr(link, "href"), "/quality/" + filename);
+    assert.ok(attr(link, "download") !== undefined);
+    if (report.status === "preview") {
+        checkReceipt(report);
+        assert.equal(field(page, "data-report-receipt"), report.receipt);
+        assert.equal(field(page, "data-reviewed"), report.reviewed_at);
+        assert.equal(field(page, "data-generator"), report.generator);
+    }
+    assert.equal(field(page, "data-revision"), report.revision);
+    const sections = by(page, "data-section");
+    assert.deepEqual(sections.map(n => attr(n, "data-section")), Object.keys(report.sections));
+    let count = 0;
+    for (const section of sections) {
+        const key = attr(section, "data-section");
+        const data = report.sections[key];
+        assert.equal(text(tags(section, "h3")[0]), data.title);
+        checkReceipt(data);
+        assert.equal(field(section, "data-tag"), data.tag);
+        assert.equal(field(section, "data-status"), report.status);
+        if (report.status === "preview") {
+            assert.equal(data.suite, pin.suites[key]);
+            assert.equal(field(section, "data-suite"), data.suite);
+        }
+        assert.equal(field(section, "data-denominator"), String(data.denominator));
+        assert.equal(field(tags(section, "p")[0], "data-unit"), data.unit);
+        assert.equal(field(section, "data-receipt"), data.receipt);
+        if (data.fixture_sha256) assert.equal(field(section, "data-fixture"), data.fixture_sha256);
+        assert.deepEqual(tags(section, "li").map(text), data.notes);
+        const rows = by(section, "data-metric");
+        assert.deepEqual(rows.map(n => attr(n, "data-metric")), Object.keys(data.metrics));
+        for (const row of rows) {
+            const metric = data.metrics[attr(row, "data-metric")];
+            assert.equal(text(tags(row, "th")[0]), metric.label);
+            assert.equal(field(row, "data-number"), String(metric.value ?? "Unknown"));
+            assert.equal(field(row, "data-unit"), metric.unit);
+            assert.equal(attr(row, "data-value"), String(metric.value));
+            count++;
+        }
+    }
+    return count;
+}
+
+const built = slug => parse(readFileSync(`dist/${slug}/index.html`, "utf8"));
+const page = built("quality");
+const previewPage = built("quality-preview");
+const count = checkReport(page, report, "v0.21.0.json");
+const previewCount = checkReport(previewPage, preview, "v0.22.0-preview.json");
 
 const tables = by(page, "data-historical");
 assert.equal(tables.length, 2);
 let historical = 0;
 for (const table of tables) {
     const metadata = attr(table, "data-historical") === "metadata";
+    const revisions = by(table, "data-commit");
+    assert.deepEqual(revisions.map(n => attr(n, "title")), archive.map(r => r.release_commit));
+    assert.deepEqual(revisions.map(text), archive.map(r => r.release_commit.slice(0, 8)));
     const rows = by(table, "data-key");
     assert.equal(rows.length, metadata ? 9 : 6);
     for (const row of rows) {
@@ -72,19 +116,30 @@ for (const table of tables) {
     }
 }
 
-const links = new Set(tags(page, "a").map(n => attr(n, "href")).filter(Boolean));
-for (const href of links) {
-    const url = new URL(href, "https://adler-docs.pages.dev/quality/");
-    if (url.origin !== "https://adler-docs.pages.dev") continue;
-    let path = join("dist", decodeURIComponent(url.pathname));
-    if (statSync(path).isDirectory()) path = join(path, "index.html");
-    assert.ok(statSync(path).isFile(), href);
-    if (url.hash) {
-        const target = parse(readFileSync(path, "utf8"));
-        assert.equal(find(target, n => attr(n, "id") === decodeURIComponent(url.hash.slice(1))).length, 1, href);
+function checkLinks(page, slug, required) {
+    const links = new Set(tags(page, "a").map(n => attr(n, "href")).filter(Boolean));
+    for (const href of links) {
+        const url = new URL(href, `https://adler-docs.pages.dev/${slug}/`);
+        if (url.origin !== "https://adler-docs.pages.dev") continue;
+        let path = join("dist", decodeURIComponent(url.pathname));
+        if (statSync(path).isDirectory()) path = join(path, "index.html");
+        assert.ok(statSync(path).isFile(), href);
+        if (url.hash) {
+            const target = parse(readFileSync(path, "utf8"));
+            assert.equal(find(target, n => attr(n, "id") === decodeURIComponent(url.hash.slice(1))).length, 1, href);
+        }
     }
+    for (const href of required) assert.ok(links.has(href), href);
 }
-for (const name of ["v0.21.0", "v0.20.0", "v0.19.0", "v0.18.0-cases"]) {
-    assert.ok(links.has("/quality/" + name + ".json"), name);
-}
-console.log("Quality checks passed for", count, "release metrics and", historical, "historical values.");
+checkLinks(page, "quality", [
+    "/quality-preview/", "/upgrade-022/",
+    ...["v0.16.0", "v0.17.0", "v0.18.0", "v0.18.0-cases", "v0.19.0", "v0.20.0", "v0.21.0"]
+        .map(name => "/quality/" + name + ".json"),
+]);
+checkLinks(previewPage, "quality-preview", [
+    "/quality/", "/upgrade-022/", "/upgrade-022/#count-a-blocked-entry-once",
+    "/upgrade-022/#recognize-an-incomplete-report",
+]);
+checkLinks(built("upgrade-022"), "upgrade-022", ["/quality/", "/quality-preview/"]);
+console.log("Quality checks passed for", count, "release metrics,", previewCount,
+    "preview metrics and", historical, "historical values.");

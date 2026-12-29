@@ -135,6 +135,7 @@ mermaid.initialize({
                     label: "How-to guides",
                     items: [
                         { slug: "install" },
+                        { slug: "upgrade-022", label: "Testing v0.22.0 (preview)" },
                         { slug: "upgrade-021", label: "Upgrading to v0.21.0" },
                         { slug: "upgrade-020", label: "Upgrading to v0.20.0" },
                         { slug: "web-ui" },
@@ -148,6 +149,7 @@ mermaid.initialize({
                         { slug: "usage" },
                         { slug: "site-registry" },
                         { slug: "quality" },
+                        { slug: "quality-preview", label: "v0.22.0 quality preview" },
                     ],
                 },
                 {

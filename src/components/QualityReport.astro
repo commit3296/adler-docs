@@ -3,6 +3,11 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import pin from "../../scripts/quality-preview.json";
+
+interface Props {
+    preview?: boolean;
+}
 interface Metric {
     label: string;
     value: number | null;
@@ -10,6 +15,7 @@ interface Metric {
 }
 interface Section {
     title: string;
+    suite?: string;
     tag: string;
     receipt: string;
     denominator: number;
@@ -20,13 +26,25 @@ interface Section {
     fixture_sha256?: string;
 }
 
-const file = "/quality/v0.21.0.json";
+const { preview = false } = Astro.props;
+const file = preview ? "/quality/v0.22.0-preview.json" : "/quality/v0.21.0.json";
 const text = readFileSync(join(process.cwd(), "public", file), "utf8");
 const report = JSON.parse(text);
-const order = ["registry", "validation", "regressions", "outcomes", "runtime"];
+const order = preview ? Object.keys(pin.suites) : ["registry", "validation", "regressions", "outcomes", "runtime"];
+const sha = (data: string) => createHash("sha256").update(data).digest("hex");
 const validHash = (hash: string) => /^[a-f0-9]{64}$/.test(hash);
 const nonblank = (s: string) => typeof s === "string" && s.trim() !== "";
-if (report.schema_version !== 1 || report.tag !== "v0.21.0" || report.status !== "release"
+if (preview) {
+    const { receipt, ...body } = report;
+    if (sha(text) !== pin.sha256 || sha(JSON.stringify(body)) !== receipt
+        || report.revision !== pin.revision || report.reviewed_at !== pin.reviewed_at
+        || report.generator !== pin.generator) {
+        throw new Error("Stale or unreviewed quality preview");
+    }
+}
+if (report.schema_version !== (preview ? 2 : 1)
+    || report.tag !== (preview ? "v0.22.0" : "v0.21.0")
+    || report.status !== (preview ? "preview" : "release")
     || !/^[a-f0-9]{40}$/.test(report.revision)
     || Object.keys(report.sections).length !== order.length
     || text !== JSON.stringify(report, null, 2) + "\n") {
@@ -43,7 +61,8 @@ const sections = order.map((key) => {
         || !Array.isArray(section.notes) || !section.notes.length || !section.notes.every(nonblank)
         || !Object.keys(section.sources).length || !Object.values(section.sources).every(validHash)
         || (section.fixture_sha256 !== undefined && !validHash(section.fixture_sha256))
-        || createHash("sha256").update(JSON.stringify(body)).digest("hex") !== receipt) {
+        || (preview && section.suite !== pin.suites[key as keyof typeof pin.suites])
+        || sha(JSON.stringify(body)) !== receipt) {
         throw new Error("Invalid quality section " + key);
     }
     const rows = Object.entries(section.metrics);
@@ -57,8 +76,14 @@ const sections = order.map((key) => {
 ---
 <div class="preview">
     <div class="download">
-        <a href={file} download>Download the {report.tag} release JSON</a>
-        <span>Source revision <code data-revision>{report.revision}</code></span>
+        <a href={file} download data-download>Download the {report.tag} {report.status} JSON</a>
+        <span>{preview ? "Evidence revision" : "Source revision"} <code data-revision>{report.revision}</code></span>
+        {preview && (
+            <>
+                <span>Reviewed <time data-reviewed>{report.reviewed_at}</time> · Generator <code data-generator>{report.generator}</code></span>
+                <span>Report receipt SHA-256 <code data-report-receipt>{report.receipt}</code></span>
+            </>
+        )}
     </div>
     <nav aria-label="Report sections">
         {sections.map(({ key, section }) => <a href={`#preview-${key}`}>{section.title}</a>)}
@@ -67,7 +92,8 @@ const sections = order.map((key) => {
         <section data-section={key} aria-labelledby={`preview-${key}`}>
             <h3 id={`preview-${key}`}>{section.title}</h3>
             <p class="scope">
-                <span><span data-tag>{section.tag}</span> release</span>
+                <span><span data-tag>{section.tag}</span> <span data-status>{report.status}</span></span>
+                {preview && <span>Suite <code data-suite>{section.suite}</code></span>}
                 <span>Denominator <strong data-denominator>{section.denominator}</strong> <span data-unit>{section.unit}</span></span>
             </p>
             <table aria-labelledby={`preview-${key}`}>
