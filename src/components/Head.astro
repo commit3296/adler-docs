@@ -8,7 +8,13 @@ const screenshot = new URL("/screenshots/01-live-scan.webp", site).href;
 const repository = "https://github.com/commit3296/adler";
 const appId = site + "#software";
 
-// Keep Starlight's canonical link, page descriptions and other default tags.
+// The static error document has no canonical /404/ route.
+const missing = /^\/404(?:\.html|\/)?$/.test(Astro.url.pathname);
+if (missing) {
+    Astro.locals.starlightRoute.head = head.filter(({ attrs }) =>
+        attrs?.rel !== "canonical" && attrs?.property !== "og:url");
+}
+
 if (home) {
     const title = "Adler — Open-source username search in Rust";
     for (const tag of head) {
@@ -46,6 +52,7 @@ const software = {
 };
 ---
 <DefaultHead />
+{missing && <meta name="robots" content="noindex" />}
 <meta property="og:image" content={screenshot} />
 <meta property="og:image:alt" content="Adler web interface showing live username search results" />
 {home && (

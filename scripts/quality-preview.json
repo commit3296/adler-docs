@@ -1,0 +1,14 @@
+{
+    "sha256": "b98ddc78661d50ffbaf8585735456ac12fa633f4ed3f226679d83347b5ba5f5e",
+    "revision": "794eab9dea7a09a27ac100b33a6cc6650473c5b3",
+    "reviewed_at": "2026-12-29",
+    "generator": "quality11-v1",
+    "suites": {
+        "registry": "registry-membership-v2",
+        "validation": "dated-rule-evidence-v2",
+        "backlog": "metadata-review-v1",
+        "scope": "catalog-scope-v1",
+        "regressions": "stage10-historical-v1",
+        "outcomes": "stage10-synthetic-v1"
+    }
+}

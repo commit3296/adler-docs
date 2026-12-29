@@ -46,7 +46,7 @@ const reports = ["v0.18.0", "v0.19.0", "v0.20.0"].map((version) => {
         ({ id, expected }: { id: string; expected: string }) => [id, expected],
     );
     return {
-        version, counts,
+        version, counts, revision: report.release_commit,
         fixtures: JSON.stringify(fixtures),
         fixtureHash: report.fixture_sha256,
         suite: report.suite_sha256,
@@ -64,7 +64,9 @@ if (reports.some((r) => r.fixtures !== reports[0].fixtures || r.fixtureHash !== 
     <thead>
         <tr>
             <th scope="col">{section === "metadata" ? "Measure" : "Outcome"}</th>
-            {reports.map(({ version }) => <th scope="col">{version}</th>)}
+            {reports.map(({ version, revision }) => (
+                <th scope="col">{version}<br /><code data-commit title={revision}>{revision.slice(0, 8)}</code></th>
+            ))}
         </tr>
     </thead>
     <tbody>
