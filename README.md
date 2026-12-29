@@ -146,3 +146,18 @@ release and preview receipts, all archived download hashes, the rendered
 labels, values, units, revisions and limitations, and local links on both
 report pages and the [migration guide](src/content/docs/upgrade-022.md).
 The guide includes a rollback procedure for users of the preview.
+
+### Check the v0.23.0 draft offline
+
+After installing the dependencies, run `npm run check:quality:preview`.
+The command builds a temporary copy of the site with the candidate page,
+checks its table cells, four CLI examples, links and download, then removes
+the copy. It also verifies the stable report and archived downloads. The
+ordinary build continues to serve v0.22.0. Missing or changed draft files
+fail the preview check without replacing the stable report.
+
+Keep the reviewed copies of `docs/v0.23.0-stage11.md` and
+`docs/evidence/v0.23.0/v0.23.0-preview.json` from Adler in
+`scripts/preview-023/`. Compare the bytes with the source checkout and
+review both SHA-256 digests in `pins.json`. Keep these files outside
+`public/` and `src/` until stable publication is approved.
