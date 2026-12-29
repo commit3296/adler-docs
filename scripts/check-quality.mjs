@@ -1,7 +1,7 @@
 // Inspect the built HTML independently of Astro. Do not run any page scripts.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "parse5";
 import stable from "./quality-release.json" with { type: "json" };
@@ -150,3 +150,24 @@ checkLinks(previewPage, "quality-preview", [
 checkLinks(built("upgrade-022"), "upgrade-022", ["/quality/", "/quality-preview/"]);
 console.log("Quality checks passed for", count, "release metrics,", previewCount,
     "preview metrics and", historical, "historical values.");
+
+const draftSlug = "quality-preview-023";
+const draftJSON = "/quality/v0.23.0-preview.json";
+if (process.argv.includes("--preview-023")) {
+    const draft = built(draftSlug);
+    checkLinks(draft, draftSlug, ["/quality/", "/quality/v0.22.0.json", draftJSON]);
+    assert.deepEqual(readFileSync("dist" + draftJSON), readFileSync("scripts/preview-023/v0.23.0-preview.json"));
+    const source = readFileSync("scripts/preview-023/v0.23.0-stage11.md", "utf8");
+    const cells = source.split("\n").filter(line => line.startsWith("|") && !/^[-|: ]+$/.test(line))
+        .map(line => line.slice(1, -1).split("|").map(cell => cell.trim().replaceAll("`", "")));
+    assert.ok(cells.length > 0);
+    assert.deepEqual(tags(draft, "tr").map(row => tags(row, "th").concat(tags(row, "td")).map(text)), cells);
+    const commands = find(draft, node => attr(node, "class") === "ec-line")
+        .map(line => find(line, n => n.nodeName === "#text").map(n => n.value).join(""));
+    for (const flags of ["en --top 50", "ru --top 50", "--format json --top 50", "--format json --no-wmn --top 50"]) {
+        assert.ok(commands.includes("adler --coverage " + flags), flags);
+    }
+    console.log("Draft preview passed for", cells.length, "table rows, four examples and the release fallback.");
+} else {
+    assert.ok(!existsSync("dist/" + draftSlug) && !existsSync("dist" + draftJSON), "Unapproved draft in release build");
+}
