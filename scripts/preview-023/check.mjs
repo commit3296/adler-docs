@@ -51,7 +51,7 @@ title: v0.23.0 quality preview
 description: Review the local candidate alongside the last stable report.
 ---
 
-**Local preview.** For the released version, see the [v0.22.0 report](/quality/)
+**Local preview.** For the released version, see the [current report](/quality/)
 or [download the stable JSON](${current}).
 
 ${page}`);

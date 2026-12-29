@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "parse5";
+import current from "./quality-release-023.json" with { type: "json" };
+import pins from "./preview-023/pins.json" with { type: "json" };
 import stable from "./quality-release.json" with { type: "json" };
 import pin from "./quality-preview.json" with { type: "json" };
 
@@ -101,6 +103,24 @@ function checkReport(page, report, filename) {
 
 const built = slug => parse(readFileSync(`dist/${slug}/index.html`, "utf8"));
 const page = built("quality");
+const released = download("v0.23.0.json", current.sha256);
+const reviewed = readFileSync("scripts/preview-023/v0.23.0-preview.json");
+assert.equal(sha(reviewed), pins.json);
+assert.match(current.revision, /^[0-9a-f]{40}$/);
+assert.deepEqual(released, { ...JSON.parse(reviewed), status: "release",
+    revision: current.revision, revision_role: "release_commit" });
+assert.equal(released.fallback.sha256, stable.sha256);
+const evidence = readFileSync("scripts/preview-023/v0.23.0-stage11.md", "utf8");
+assert.equal(sha(evidence), pins.markdown);
+const rows023 = evidence.split("\n").filter(line => line.startsWith("|") && !/^[-|: ]+$/.test(line))
+    .map(line => line.slice(1, -1).split("|").map(cell => cell.trim().replaceAll("`", "")));
+assert.equal(rows023.length, 23);
+assert.deepEqual(tags(page, "tr").slice(0, rows023.length).map(row =>
+    tags(row, "th").concat(tags(row, "td")).map(text)), rows023);
+assert.ok(tags(page, "a").some(n => attr(n, "href") ===
+    "https://github.com/commit3296/adler/commit/" + current.revision));
+assert.ok(text(built("install")).includes(current.revision.slice(0, 12)));
+checkLinks(built("upgrade-023"), "upgrade-023", ["/quality/", "/install/", "/quality/v0.22.0.json"]);
 const previewPage = built("quality-preview");
 const count = checkReport(page, report, "v0.22.0.json");
 const previewCount = checkReport(previewPage, preview, "v0.22.0-preview.json");
@@ -139,6 +159,7 @@ function checkLinks(page, slug, required) {
     for (const href of required) assert.ok(links.has(href), href);
 }
 checkLinks(page, "quality", [
+    "/upgrade-023/", "/quality/v0.23.0.json",
     "/quality-preview/", "/upgrade-022/",
     ...["v0.16.0", "v0.17.0", "v0.18.0", "v0.18.0-cases", "v0.19.0", "v0.20.0", "v0.21.0", "v0.22.0"]
         .map(name => "/quality/" + name + ".json"),

@@ -3,7 +3,7 @@ title: Upgrading to v0.22.0
 description: Compare private reports from v0.21.0 and v0.22.0, count policy blocks once, recognize incomplete scans and restore the original reader.
 ---
 
-Use a separate working copy for [v0.22.0](/quality/). The [preview](/quality-preview/) remains available for comparison.
+Use a separate working copy for [v0.22.0](/quality/#v0220-archive) and see the [current report](/quality/). The [preview](/quality-preview/) remains available for comparison.
 The [v0.21.0 release](https://github.com/commit3296/adler/releases/tag/v0.21.0) remains the rollback target.
 
 ## Preserve the original state
