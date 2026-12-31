@@ -14,6 +14,18 @@ The `adler` Rust API reference lives on
 manual (installation, the access engine, the web UI, embedding,
 investigation reports, troubleshooting).
 
+## Preview the integration guide
+
+Run `npm ci` once, then `npm run check:integration -- --serve`.
+Open `/integrate/` on the loopback URL printed by Astro. Follow
+**Quality preview** for the draft report. The check uses a temporary
+copy. The regular build retains the published v0.23.0 report.
+
+The three draft files in `scripts/preview-024/` are generated copies.
+Edit the guide in the Adler repository and regenerate the report there.
+Run `node scripts/preview-024/sync.mjs ../repo --write` here, adjusting
+the checkout path if needed. Omit `--write` to check both copies.
+
 ## Repository layout
 
 ```

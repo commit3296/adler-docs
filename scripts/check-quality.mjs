@@ -192,3 +192,34 @@ if (process.argv.includes("--preview-023")) {
 } else {
     assert.ok(!existsSync("dist/" + draftSlug) && !existsSync("dist" + draftJSON), "Unapproved draft in release build");
 }
+
+if (process.argv.includes("--preview-024")) {
+    const guide = built("integrate");
+    const preview = built("quality-preview-024");
+    checkLinks(guide, "integrate", ["/usage/", "/embedding/", "/web-ui/", "/quality-preview-024/"]);
+    checkLinks(preview, "quality-preview-024", ["/integrate/", "/quality/", "/quality/v0.23.0.json", "/quality/v0.24.0-preview.json"]);
+    assert.ok(tags(built("usage"), "a").some(a => attr(a, "href") === "/integrate/"));
+    assert.deepEqual(readFileSync("dist/quality/v0.24.0-preview.json"), readFileSync("scripts/preview-024/v0.24.0-preview.json"));
+    const source = file => readFileSync("scripts/preview-024/" + file, "utf8");
+    const cells = source("v0.24.0-quality-preview.md").split("\n")
+        .filter(line => line.startsWith("|") && !/^[-|: ]+$/.test(line))
+        .map(line => line.slice(1, -1).split("|").map(cell => cell.trim()));
+    assert.deepEqual(tags(preview, "tr").map(row => tags(row, "th").concat(tags(row, "td")).map(text)), cells);
+    const commands = find(guide, n => attr(n, "class") === "ec-line")
+        .map(line => find(line, n => n.nodeName === "#text").map(n => n.value).join(""));
+    const expected = Array.from(source("integrate.md").matchAll(/^```sh\n([\s\S]*?)^```$/gm), m => m[1].trim().split("\n")).flat();
+    assert.equal(expected.length, 7);
+    assert.deepEqual(commands, expected);
+    const tools = readFileSync("src/content/docs/usage.md", "utf8").split("**Tools**")[1].split("**Resources**")[0];
+    assert.deepEqual([...tools.matchAll(/^- `(\w+)`/gm)].map(m => m[1]).sort(),
+        ["catalog_coverage", "diff_scans", "doctor_check", "get_investigation_report",
+         "get_scan_history", "list_sites", "scan_batch", "scan_username"]);
+    for (const file of ["dist/integrate/index.html", "dist/quality-preview-024/index.html"]) {
+        assert.doesNotMatch(readFileSync(file, "utf8"), /private-guide-24-canary|\/Users\/|\/home\/|fixture\.invalid/);
+    }
+    console.log("v0.24 draft passed", cells.length, "quality rows and", commands.length, "commands.");
+} else {
+    for (const file of ["dist/integrate", "dist/quality-preview-024", "dist/quality/v0.24.0-preview.json"]) {
+        assert.ok(!existsSync(file), "Unapproved preview in release build");
+    }
+}

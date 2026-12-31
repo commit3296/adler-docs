@@ -8,7 +8,7 @@ description: Drive adler-core from your own Rust code — minimal worked example
 
 <aside class="tldr">
 
-- **Rust:** add `adler-core = "0.23"`, build a `Client`, call `executor::run` — minimal example below.
+- **Rust:** add `adler-core = "0.23"`, preview the embedded catalog offline with `CoveragePreview::for_filter`.
 - **Other languages:** shell out to `adler --format ndjson <username>` and parse one outcome per line. Python / Go / Node examples in [Driving Adler from other languages](#driving-adler-from-other-languages).
 - **Knobs you'll actually touch:** `Client::builder()` (timeout, retries, browser, escalation), `Registry::filter` (tags / regex), `Site::access` (egress / session policy).
 - **Telemetry:** every `CheckOutcome` carries `transport`, `escalations`, `evidence`, `profile_evidence`, and `confidence` — preserve them through your pipeline so consumers can explain why a result was trusted.
@@ -25,7 +25,34 @@ elsewhere.
 The [full API reference](https://docs.rs/adler-core) lives on docs.rs;
 this page covers the worked example and the notable knobs.
 
-## Adding the dependency
+## First result without a network request
+
+For a new Cargo project add `adler-core = "0.23"` and `serde_json = "1"`
+under `[dependencies]`. Put this in `src/main.rs` and run `cargo run`.
+With dependencies cached, use `cargo run --offline`.
+
+```rust
+use adler_core::{CoverageCatalog, CoveragePreview, Registry, SiteFilter};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let registry = Registry::default_embedded()?;
+    let preview = CoveragePreview::for_filter(
+        registry.sites(),
+        &SiteFilter::default(),
+        CoverageCatalog::Base,
+    )?;
+    println!("{}", serde_json::to_string(&preview)?);
+    Ok(())
+}
+```
+
+Compare the parsed JSON with `adler --no-wmn --coverage --format json`.
+Both use the base catalog. The CLI normally combines two catalogs.
+The schema 2 preview explains rank exclusions and policy blocks. The
+schema 1 helper `Coverage::for_selection` accepts an already filtered
+selection. Neither result establishes availability or profile ownership.
+
+## Adding the dependency for an asynchronous client
 
 To pin the library to the release tag, use this dependency in `Cargo.toml`.
 
@@ -52,7 +79,7 @@ To opt into the TLS-fingerprint impersonation transport, enable the
 adler-core = { version = "0.23", features = ["impersonate"] }
 ```
 
-## Minimal worked example
+## Asynchronous example
 
 Load the embedded registry, scan one username, print the hits:
 
@@ -195,9 +222,10 @@ for await (const o of scan("torvalds")) {
 }
 ```
 
-The same NDJSON shape comes out of the `POST /api/scan` SSE stream from
-`adler --web` — useful if you'd rather drive Adler over HTTP than as a
-subprocess (see [Web UI → JSON API](/web-ui/#json-api)).
+Over HTTP, `POST /api/scan` returns a scan identifier. Its event stream
+uses a separate `GET /api/scan/{id}/stream` request. Decode SSE framing
+before interpreting event data. A disconnected stream cannot establish
+completion. See [Web UI → JSON API](/web-ui/#json-api).
 
 ## Notable knobs
 

@@ -13,7 +13,7 @@ stream in over SSE, persist them to disk, and diff them against earlier
 runs.
 
 ```bash
-adler --web                          # http://127.0.0.1:8080
+adler --web                          # http://127.0.0.1:8765
 adler --web --web-bind 0.0.0.0:9000  # listen on all interfaces, custom port
 ```
 
@@ -206,7 +206,60 @@ no egress matched at all.
 
 ## JSON API
 
-For v0.19.0, see [terminal events and capacity limits](/upgrade-019/#web-clients).
+### First request without a scan
+
+Start a local server in one terminal. Use the base catalog to match
+`adler --mcp`. Ephemeral mode leaves saved history alone.
+
+```sh
+adler --web --web-bind 127.0.0.1:8765 --no-wmn --ephemeral
+```
+
+In a second terminal, check readiness and preview the selection. No
+username, external site request or saved result is required.
+
+```sh
+api=http://127.0.0.1:8765/api
+curl --noproxy '*' -fsS "$api/health"
+curl --noproxy '*' -fsS -H 'Content-Type: application/json' \
+  -d '{"top":50}' "$api/coverage"
+```
+
+Wait for `"ok":true` before sending the second request. The v0.23.0
+base catalog gives these fields among others.
+
+```json
+{"schema_version":2,"catalog":"base","state":"partial","top":50,
+ "listed":32,"policy_blocked":1,"eligible_ceiling":31}
+```
+
+`top` sets an inclusive popularity rank cutoff. The ceiling counts sites
+remaining before username checks. Send `{}` for the default selection
+within the server's startup scope. Omitting `--no-wmn` at startup selects
+the combined catalog by default.
+
+**v0.24.0 preview change.** Send a flat JSON object. v0.23.0 silently
+ignored unknown keys such as `toop` and nested `filter` objects. The
+updated preview returns HTTP 400. This also covers malformed JSON,
+incorrect types and a missing JSON content type. Check the status and
+`error` code. The message is for display.
+
+```sh
+curl --noproxy '*' -i -H 'Content-Type: application/json' \
+  -d '{"toop":50}' "$api/coverage"
+```
+
+```json
+{"error":"invalid_filter","message":"invalid coverage filter"}
+```
+
+Use `only`, `exclude`, `tag` and `exclude_tag` for string arrays,
+`top` for an unsigned 32-bit integer or null, and `nsfw` for a boolean.
+For compatibility the preview accepts `concurrency`, `deadline_secs`
+and `egress_names` from refilter requests. They do not affect coverage.
+Stop the server with **Ctrl+C** in the first terminal.
+
+### Routes
 
 The server exposes a small JSON API at `/api/*` — useful if you want to
 drive Adler from a different frontend or a script:
@@ -214,6 +267,7 @@ drive Adler from a different frontend or a script:
 | Method | Path | Purpose |
 |---|---|---|
 | `GET`  | `/api/health` | Liveness probe. |
+| `POST` | `/api/coverage` | Preview the current selection offline. |
 | `GET`  | `/api/sites` | Site catalogue available to scans. |
 | `GET`  | `/api/access` | Read-only access-engine view (no secrets). |
 | `GET`  | `/api/scans` | Recent scans (in-memory + persisted). |
@@ -224,9 +278,22 @@ drive Adler from a different frontend or a script:
 | `POST` | `/api/scan/:id/retry` | Re-probe a single site. |
 | `POST` | `/api/scan/:id/refilter` | Cancel running scan, replace with successor under a new filter (since v0.11.5). |
 
-On `/stream`, process individual outcomes until the terminal `done` or
-`cancelled` event. Close the stream on either event. HTTP 429 with
-`scan_capacity` means the server is already at its active scan limit.
+### Lifecycle
+
+1. **Create.** `POST /api/scan` returns JSON with a `scan_id`.
+   HTTP 429 with `scan_capacity` means the active scan limit was reached.
+2. **Poll.** `GET /api/scan/:id` returns HTTP 200 for a known running,
+   cancelled or finished scan. Read `status`, then check
+   `execution.status` for completeness. An imported snapshot can be
+   finished with incomplete execution.
+3. **Stream.** Open `GET /api/scan/:id/stream` separately for Server-Sent
+   Events. Parse each event's data as JSON. Close on `done` or `cancelled`.
+   A dropped connection alone tells you nothing about completion.
+4. **Handle cancellation.** A successful refilter replaces a running
+   scan. Switch to the new ID. Preserve partial results from the old ID
+   separately. Missing outcomes do not establish absence.
+
+For v0.19.0, see [terminal events and capacity limits](/upgrade-019/#web-clients).
 
 Finished `GET /api/scan/:id` responses include `identity_clusters` when
 structured profile evidence supports a deterministic cluster. Running
@@ -241,6 +308,8 @@ model. `format=markdown` returns `text/markdown; charset=utf-8`.
 
 Error cases:
 - `404 scan_not_found` — unknown `id`.
+- `409 scan_cancelled` — the scan stopped without a finished report.
+- `500 history_unavailable` — the server could not read saved history.
 - `400 scan_not_finished` — report generation is finished-scan only.
 - `400 invalid_report_format` — format is not `json`, `markdown`, or
   `html`.

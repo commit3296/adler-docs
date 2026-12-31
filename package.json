@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "check:integration": "node scripts/preview-024/check.mjs",
     "check:quality": "node scripts/check-quality.mjs",
     "check:quality:preview": "node scripts/preview-023/check.mjs"
   },
