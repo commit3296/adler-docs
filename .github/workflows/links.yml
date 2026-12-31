@@ -8,6 +8,7 @@ on:
       - "public/quality/**"
       - "scripts/check-quality.mjs"
       - "scripts/preview-023/**"
+      - "scripts/preview-024/**"
       - "scripts/quality-preview.json"
       - "astro.config.mjs"
       - ".nvmrc"
@@ -54,6 +55,9 @@ jobs:
 
       - name: Check the isolated v0.23 quality preview and release fallback
         run: npm run check:quality:preview
+
+      - name: Verify the isolated v0.24 guide and quality preview
+        run: npm run check:integration
 
       - name: Run lychee
         uses: lycheeverse/lychee-action@v2

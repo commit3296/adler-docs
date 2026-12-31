@@ -12,10 +12,37 @@ NotFound — pass `--all` for the full list. Results stream into a terminal
 as they resolve; piped output is collected and ordered. For a browser
 view, pass `--web` (see [Web UI](/web-ui/)).
 
-Exit codes: `0` something found, `1` nothing found, `2` error.
-
 `adler --help` has the complete flag reference; the buckets below cover
 the common ones by intent.
+
+## First JSON result
+
+Preview the base catalog offline without a username or saved history.
+
+```bash
+adler --no-wmn --coverage --format json
+```
+
+Check for exit 0 before parsing stdout. Expect `schema_version` 2,
+`catalog` set to `base`, and `listed` equal to `policy_blocked` plus
+`eligible_ceiling`. The ceiling is an upper bound before input checks.
+Omitting `--no-wmn` selects the combined catalog by default.
+
+## Exit codes for scripts
+
+| Mode | Exit 0 | Exit 1 | Exit 2 |
+| --- | --- | --- | --- |
+| Coverage | Valid preview, including an empty selection | Unused | Invalid options or unreadable catalog |
+| List sites | Sites listed | Unused | No matching enabled sites or command error |
+| Single scan | At least one found row | No found row | Command error |
+| Batch scan | At least one found row across all inputs | No found row across the batch | Command error |
+| Saved report | Export succeeded, even for an incomplete review | Unused | Failed to load or export |
+| Doctor health check | No failures | One or more failures | Command error |
+
+Exit 1 on a scan also covers a run where every row is uncertain.
+Read individual verdicts. Never infer that every site returned a
+negative or that the scan completed from the exit code. Keep stderr
+separate and discard partial output if the command fails.
 
 ## Filtering
 
@@ -45,12 +72,18 @@ adler --explain alice                    # show which signal produced each verdi
 adler --color never alice                # disable colors (also honors NO_COLOR)
 ```
 
-`--format json` for a live scan intentionally remains a top-level array
-of `CheckOutcome` objects. Case-file output uses `--report-scan` so
-downstream tools can opt into the richer `InvestigationReport` model
-without breaking scan JSON consumers. See
-[Investigation reports](/investigation-reports/) for the full case-file
-workflow.
+| Mode | JSON | NDJSON |
+| --- | --- | --- |
+| Single scan | Array of outcomes | One outcome per line |
+| Batch scan | Array of `{"username": "...", "results": [...]}` groups | One outcome per line with an added `username` |
+
+Scan NDJSON has no final summary record. Reject a truncated line. Even
+a clean end of stream cannot tell you how many sites were selected.
+For a saved review, read the private schema 6 report's `execution`
+when present. It counts distinct sites, while `summary` counts rows.
+Keep `unresolved` observations separate from `cancelled` or `unreturned`
+work. If execution is missing, completion is unknown. See
+[Investigation reports](/investigation-reports/).
 
 ## Network & sessions
 
@@ -215,20 +248,75 @@ paste-ready table plus a `PROTECTION additions:` block.
 
 ## MCP server <span class="since-chip">since v0.12.0</span>
 
+Start with `catalog_coverage` to preview the embedded base catalog through
+the [Model Context Protocol](https://modelcontextprotocol.io/). This works
+without a username, model, provider key or request to an external site.
+
+**Try both transports.** From the Adler source checkout with a debug
+binary and Python 3.11 or later, run the local example.
+
 ```bash
-adler --mcp                                       # stdio (Claude Desktop / Cursor / local agents)
-adler --mcp-http 127.0.0.1:8766                   # HTTP+SSE, endpoint http://127.0.0.1:8766/mcp
+python3 -B examples/integration/mcp.py target/debug/adler
 ```
 
-Adler ships a [Model Context Protocol](https://modelcontextprotocol.io/)
-server (`adler-mcp` crate, default-on) that exposes the OSINT surface
-to AI agents. Same tool / resource / prompt set regardless of
-transport — pick stdio when the agent spawns Adler as a subprocess
-(Claude Desktop, Cursor); pick HTTP+SSE when the agent runs out-of-
-process or on a different host.
+The example starts its own servers, checks discovery and previews, and
+reads an incomplete fictional report from isolated history. To try just
+one transport, append `--transport stdio` or `--transport http`.
 
-**Tools** (callable agent actions):
+**Configure your client.** Use stdio when the client starts Adler. Replace
+the example directory with a fresh, private, absolute path. Use an
+absolute executable path too if your client cannot find `adler` on PATH.
 
+```json
+{
+  "mcpServers": {
+    "adler": {
+      "command": "adler",
+      "args": ["--mcp", "--scans-dir", "/path/to/empty-history"]
+    }
+  }
+}
+```
+
+For Streamable HTTP, start Adler separately. Set the client URL to
+`http://127.0.0.1:8766/mcp`. Stop the server with Ctrl+C when done.
+
+```bash
+history_dir=$(mktemp -d)
+adler --mcp-http 127.0.0.1:8766 --scans-dir "$history_dir"
+rmdir "$history_dir"
+```
+
+**Discover and call the tool.** Both transports use the same sequence.
+Send `initialize`, wait for the response, send `notifications/initialized`,
+then request `tools/list`. Find `catalog_coverage` by name and inspect
+its `inputSchema` and `outputSchema`. Call it with empty arguments.
+
+```json
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"catalog_coverage","arguments":{}}}
+```
+
+Look for a top-level JSON-RPC `error` before reading `result`. A bad
+tool name returns `error.code = -32602`. A rejected preview filter sets
+`result.isError` to true with `result.structuredContent.error` equal to
+`invalid_filter`. Check the discovered output schema and read
+`result.structuredContent`. Clients that only handle text can parse
+`result.content[0].text` as JSON.
+
+The base preview has `schema_version` 2, `listed` 1,821,
+`policy_blocked` 636 and `eligible_ceiling` 1,185. The ceiling is an
+upper bound before input checks. Compare it with
+`adler --no-wmn --coverage --format json`.
+
+**Upgrading from v0.23.0.** That version omitted the coverage output
+schema and could ignore unknown filters. Send `{"top":50}` directly as
+`arguments`. The inclusive rank cutoff leaves 32 entries. Starting
+with v0.24.0, `{"toop":50}`, `{"filter":{"top":50}}` and `{"top":"50"}`
+all fail. Keep the MCP spelling `include_nsfw` for this tool.
+
+**Tools**
+
+- `catalog_coverage` — preview catalog counts after filtering.
 - `list_sites` — browse the enabled registry; filter by `tag` /
   `exclude_tag` / `include_nsfw`.
 - `scan_username` — single-username scan; streams per-site progress
@@ -253,6 +341,7 @@ process or on a different host.
 - `adler://registry/disabled` — disabled entries with their
   `disabled_reason` annotations (audit surface).
 - `adler://scans/recent` — recent persisted scan summaries.
+- `adler://watchlists/default` — local watchlist summary.
 - `adler://scans/{id}` — full envelope for one scan (template).
 - `adler://scans/{from}/diff/{to}` — persisted scan diff (template).
 - `adler://timelines/{username}` — added / removed / reappeared /
@@ -275,12 +364,10 @@ use clusters first, cite confidence reasons, and explicitly mark
 - `correlate_accounts(usernames)` — scan a list and look for shared
   profile signal (Strong / Plausible / Weak / Distinct rubric).
 
-**Security defaults.** The HTTP transport binds loopback by default
-and inherits rmcp's `allowed_hosts` filter (`localhost`, `127.0.0.1`,
-`::1`) as a DNS-rebind guard. Binding a non-loopback address exposes
-the API without authentication — only do it on a trusted network.
-Stdio carries no network surface and is the recommended transport
-for desktop integrations.
+**Local access.** Keep the HTTP listener on loopback. It has no
+authentication. Stdio only requires a local subprocess. Use
+`--scans-dir` to isolate saved reports on either transport. MCP does
+not accept `--ephemeral`.
 
 **Ethical line.** The MCP `instructions` block sent to the agent on
 `initialize` restates the project's bound: authorised security
